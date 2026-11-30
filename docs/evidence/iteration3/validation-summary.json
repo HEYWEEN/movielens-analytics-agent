@@ -1,0 +1,302 @@
+{
+  "status": "local_acceptance_passed",
+  "checked_at_utc": "2026-11-30T16:24:25.964267+00:00",
+  "base_commit": "be9a145936aeaf0b34c072808b15369e67c29bdc",
+  "changes": "local uncommitted implementation; no push or publication",
+  "scope": "provided iteration-three Markdown requirements and demonstrated feature types; local automated and agent-operated checks, not teacher or human-user acceptance",
+  "lineage": {
+    "source_task_id": "f097d827b317",
+    "analysis_task_id": "113811663261",
+    "graph_task_id": "b52bc29df799",
+    "clean_data_version": "8891cc6d797569c0",
+    "graph_version": "4ba53e04a21a1dd35b1a",
+    "projection_version": "8133b664570b171f1413",
+    "T1": 975768738,
+    "T2": 978133414
+  },
+  "automated_tests": {
+    "python": {
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "log": "runs/iteration3-evidence/backend-tests.log",
+      "sha256": "5da390b5589e3b2ef63e5dd40f2e1638b8bf23002668f4068a6b6f0d0dbd127a"
+    },
+    "node": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "log": "runs/iteration3-evidence/frontend-tests.log",
+      "sha256": "394a2bb2882859c176ee3a0d430e2c9b03d7745c9b7abd705282e3560c804952"
+    }
+  },
+  "live_and_browser_checks": {
+    "live-agent/summary.json": {
+      "status": "passed",
+      "cases": 14,
+      "sha256": "9ed5297efd77e3c33374011768be3b1407422badcf95ae6f18f3b2e199ceed3d",
+      "names": [
+        "01-build",
+        "02-inspect",
+        "03-recommend-compare",
+        "04-content",
+        "05-item-item",
+        "06-communities",
+        "07-community-kmeans",
+        "08-community-ward",
+        "09-links",
+        "10-pagerank",
+        "11-topic-pagerank",
+        "12-unknown-user",
+        "13-history",
+        "14-community-params"
+      ]
+    },
+    "browser/summary.json": {
+      "status": "passed",
+      "cases": 8,
+      "sha256": "38341a106dcd35614d69dac869cf018868ec0cc737b3378c8ffcd3c4ffe18aec",
+      "names": [
+        "knowledge-graph-status-and-node-provenance",
+        "recommendation-filter-and-double-algorithm",
+        "community-comparison-and-real-subgraph",
+        "link-rankings-and-resource-metrics",
+        "download-registered-real-query-results",
+        "refresh-restores-all-graph-result-cards",
+        "unknown-history-is-explicit-in-real-page",
+        "source-change-detaches-old-graph"
+      ]
+    },
+    "three-iterations/summary.json": {
+      "status": "passed",
+      "cases": 5,
+      "sha256": "3b0b2472d3a589c74813a57a7c978b7887a590a24b433bf650e16e0748d94b31",
+      "names": [
+        "new-source-and-governance-details",
+        "pending-graph-blocks-recommendation",
+        "three-iteration-lineage-without-manual-ids",
+        "entity-location-and-actual-svg-export",
+        "same-new-graph-double-recommendation"
+      ]
+    },
+    "final-http.json": {
+      "status": "passed",
+      "cases": 29,
+      "sha256": "88552b703139793299af3bc6517fbcf80322a426671b5968c9e6f3d36f29e3aa",
+      "names": [
+        "no-key-config",
+        "no-key-model-unavailable",
+        "no-key-double-recommendation",
+        "no-key-double-community",
+        "no-key-double-link_analysis",
+        "no-key-node-provenance",
+        "no-key-graph-build",
+        "missing-graph-recommendation",
+        "cross-source-recommendation",
+        "missing-graph-community",
+        "cross-source-community",
+        "missing-graph-link_analysis",
+        "cross-source-link_analysis",
+        "unknown-user",
+        "insufficient-history",
+        "unknown-movie",
+        "unknown-community",
+        "empty-candidates",
+        "unknown-topic",
+        "invalid-alpha",
+        "conflicting-seeds",
+        "invalid-count",
+        "unknown-tool-family",
+        "isolated-community",
+        "isolated-link_analysis",
+        "path-body-graph-conflict",
+        "protected-download-models.joblib",
+        "protected-download-knowledge.sqlite3",
+        "invalid-build-config"
+      ]
+    },
+    "no-key-browser/summary.json": {
+      "status": "passed",
+      "cases": 4,
+      "sha256": "1b74bbdc2b63cf0608cbac9c997b65a5def85008ad2ce193443f3c31077fee41",
+      "names": [
+        "actual-unconfigured-model-indicator",
+        "actual-no-key-double-recommendation",
+        "scores-visible-without-line-wrap-or-clipping",
+        "actual-no-key-entity-search-and-ego-graph"
+      ]
+    },
+    "current-configuration-ari.json": {
+      "status": "passed",
+      "sha256": "3078e2f8fbb078d2ff5d8ec35fc082fa802145e2743f5ad02206ced47d511273",
+      "comparison": {
+        "n_communities": 4,
+        "compared_movies": 3295,
+        "between_algorithm_ari": 0.41641719432183466,
+        "definition": "adjusted-for-chance partition agreement; not a proportion of matching pairs",
+        "scope": "same active movie set and current requested configuration; not repeated-run stability"
+      },
+      "final_reply": "kmeans：本次 4 个社区，加权模块度 0.5763，加权割边比例 0.1686。\n\nkmeans 社区 0：749 部电影；代表影片 Ferris Bueller's Day Off (1986)、Forrest Gump (1994)、Princess Bride, The (1987)。\n\nkmeans 社区 1：862 部电影；代表影片 Fargo (1996)、LÃ©on / AmÃ©lie (1994)、American Beauty (1999)。\n\nkmeans 社区 2：848 部电影；代表影片 Chinatown (1974)、Godfather, The (1972)、Citizen Kane (1941)。\n\n这里只列出前3个社区摘要；完整社区与子图见结构化结果。\n\nagglomerative：本次 4 个社区，加权模块度 0.4604，加权割边比例 0.1970。\n\nagglomerative 社区 0：1364 部电影；代表影片 Fargo (1996)、LÃ©on / AmÃ©lie (1994)、Matrix, The (1999)。\n\nagglomerative 社区 1：458 部电影；代表影片 Independence Day (ID4) (1996)、Rock, The (1996)、Die Hard 2 (1990)。\n\nagglomerative 社区 2：1040 部电影；代表影片 Star Wars: Episode V - The Empire Strikes Back (1980)、Star Wars: Episode IV - A New Hope (1977)、Terminator, The (1984)。\n\n当前 4 社区配置的跨算法 ARI=0.4164；这是经随机一致性校正的分区指标，不是配对重合百分比，也不是重复运行稳定性。\n\n社区编号仅在各算法内部有效；单次指标不证明社区数最优、划分正确或稳定。",
+      "review": {
+        "status": "replaced_with_tool_facts",
+        "issues": [
+          "群号不能证明跨算法划分一致"
+        ],
+        "scope": "仅检查已知概念错误，不保证全文正确"
+      }
+    }
+  },
+  "input_fingerprints": "../../iteration3-inputs.json",
+  "independent_verification": {
+    "verify-iteration3.json": {
+      "status": "verified",
+      "graph_version": "4ba53e04a21a1dd35b1a",
+      "projection_version": "8133b664570b171f1413",
+      "verified_independent_tools": 6,
+      "verified_recommendation_paths": 18,
+      "entity_counts": {
+        "genre": 18,
+        "movie": 3662,
+        "user": 5400,
+        "user_group": 10
+      },
+      "relation_counts": {
+        "has_genre": 6142,
+        "member_of_user_group": 10602,
+        "rated": 800168
+      },
+      "heldout_exclusion": {
+        "validation": 100021,
+        "test": 100020
+      },
+      "pagerank_crosscheck": "both algorithms match independent NetworkX implementation",
+      "isolated_movies_unassigned": 367
+    },
+    "verify-iteration2.json": {
+      "status": "verified",
+      "analysis_version": "609fafdaac5ef6a7",
+      "source_clean_data_version": "8891cc6d797569c0",
+      "split_rows": {
+        "train": 800168,
+        "validation": 100021,
+        "test": 100020
+      },
+      "eligible_users": 5301,
+      "artifacts": 5,
+      "verified_tools": 6,
+      "registered_tools": 6
+    },
+    "verify-iteration1.json": {
+      "task_id": "f097d827b317",
+      "engine": "hadoop-streaming",
+      "raw_scores": {
+        "Accurate": 91.211,
+        "Complete": 99.232,
+        "Unique": 95.69,
+        "Up-to-date": 2.066,
+        "Consistent": 97.503
+      },
+      "clean_scores": {
+        "Accurate": 99.968,
+        "Complete": 100.0,
+        "Unique": 100.0,
+        "Up-to-date": 2.168,
+        "Consistent": 100.0
+      },
+      "clean_data_version": "8891cc6d797569c0"
+    }
+  },
+  "recommendation_test_metrics": {
+    "content": {
+      "precision_at_10": 0.020628272251308904,
+      "recall_at_10": 0.005179394721692569,
+      "ndcg_at_10": 0.021152381174075665,
+      "evaluated_users": 955,
+      "users_with_positive_heldout_ratings": 1188,
+      "excluded_users": {
+        "no_training_user": 195,
+        "fewer_than_5_positive_training_movies": 37,
+        "no_unseen_relevant_movie_in_training_catalog": 1
+      },
+      "candidate_policy": "all training-observed movies minus all training-rated pairs; no sampled negatives",
+      "relevance": "held-out rating >=4; repeated items deduplicated; metrics macro-averaged across evaluable users",
+      "period": "test"
+    },
+    "item_item": {
+      "precision_at_10": 0.1987434554973822,
+      "recall_at_10": 0.05824937392192624,
+      "ndcg_at_10": 0.21854858630778184,
+      "evaluated_users": 955,
+      "users_with_positive_heldout_ratings": 1188,
+      "excluded_users": {
+        "no_training_user": 195,
+        "fewer_than_5_positive_training_movies": 37,
+        "no_unseen_relevant_movie_in_training_catalog": 1
+      },
+      "candidate_policy": "all training-observed movies minus all training-rated pairs; no sampled negatives",
+      "relevance": "held-out rating >=4; repeated items deduplicated; metrics macro-averaged across evaluable users",
+      "period": "test"
+    },
+    "popularity_baseline": {
+      "precision_at_10": 0.18031413612565445,
+      "recall_at_10": 0.0532732902197486,
+      "ndcg_at_10": 0.19565291010545027,
+      "evaluated_users": 955,
+      "users_with_positive_heldout_ratings": 1188,
+      "excluded_users": {
+        "no_training_user": 195,
+        "fewer_than_5_positive_training_movies": 37,
+        "no_unseen_relevant_movie_in_training_catalog": 1
+      },
+      "candidate_policy": "all training-observed movies minus all training-rated pairs; no sampled negatives",
+      "relevance": "held-out rating >=4; repeated items deduplicated; metrics macro-averaged across evaluable users",
+      "period": "test"
+    }
+  },
+  "query_version": "ml1m-graph-query-v6",
+  "runtime_dependencies": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "networkx": "3.7",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.7.0"
+  },
+  "source_sha256": {
+    "graph-ui.css": "99c973ba9356a6232ca2cb0272ba6deb40bb757aa94fe828a1ee88920a409c0a",
+    "graph-ui.js": "ee870dfca738a997dc0f3c199a21e98750b1f4ca3f6a0d6b561fb4f88dfb641a",
+    "graph_pipeline.py": "3fe6d685cc40a8a17e8d776b44b41187c2a9af4cac6720883c6372150446ec6c",
+    "index.html": "8ce8d99e668eeeca5b8ca7daaf32cdb1600e5d6cc16465e667b63316fbba0b92",
+    "movielens_agent/analysis/common.py": "c8eca4e63cb89de178fdbef6e5b9e8f306d34dd72cfb0e889739282883280a2c",
+    "movielens_agent/core/explanation.py": "18fbb5c8fa43b10982afb9f2f275820af02ac83b6c063ddbea45782c5ccfd1ca",
+    "movielens_agent/graph/__init__.py": "d5d7e1a2e7bc97ce69190f320986c1427de1da94b79a5e1b55988c8dac71de88",
+    "movielens_agent/graph/agent_tools.py": "a9c8f7bf366e94283990766818c30db05c9c3c4e642fbc965875ff2a9397e87f",
+    "movielens_agent/graph/algorithms.py": "95d705079929b6acedcdb643f0d813b11b7669a58b2df66bbf0078f48de08897",
+    "movielens_agent/graph/http.py": "dbdf6b90c2f93f0da366406a58bf11048a4d3f9e9ab9ba63700364a02ef67e57",
+    "movielens_agent/graph/knowledge.py": "427b51d3c76238aefe137f22afed5b5aa2956cf11c7a78ac1c9239dd55438e55",
+    "movielens_agent/graph/pipeline.py": "87687df338e802231fdbf27f58601e124663353ac8d973d5a7fbfb644cca2b21",
+    "movielens_agent/graph/queries.py": "78e1952e368f79896c712f0bb8c32b23eccbfb4547b3ecf0cd472a23d931d5c3",
+    "movielens_agent/graph/service.py": "824ff32f7b486b6cf049d976c016da494c50794bf355a94091189602dbffa2bf",
+    "movielens_agent/storage/artifacts.py": "dadc1dda81a7abcb8be7c9e85a309f7f0f4feb5dbab78b4390373d7a6c9668d5",
+    "movielens_agent/tools/registry.py": "6e4fa3bb9652a331b2812e95e8cc043a682119f470ab1b6e15b455c1b66a9aad",
+    "requirements-analysis.txt": "721bd6b09f2ddfd4173b257db9f926334984e96ea20ab7db987d48a1fa1fe1c4",
+    "server.py": "7fee6005c53612f976601fe39e958a3f23c18a6a60b6b5caba8f99e12cbe0d44",
+    "start.sh": "7a362a82ee8272ac067165560c723c6c326f63162e35f7d929abc0a613a56f10",
+    "verify_iteration3.py": "4fe5c052981006217cbbb13db56097a66a7dd172e5ef2bce12f2429bbfd0f1b3"
+  },
+  "secret_scan": {
+    "source_and_docs_files": 60,
+    "evidence_scope": "JSON/log/text under runs/iteration3-evidence",
+    "secret_like_findings": 0
+  },
+  "limitations": [
+    "Relevant lecture PPT files are absent locally; algorithm types match explicit written examples, with existing pre-class readings consulted.",
+    "The demonstration uses PageRank plus random walk; this implementation uses the written examples PageRank plus Topic-Sensitive PageRank.",
+    "Static metadata has no historical effective times; supplied snapshots and self-reported attributes are marked unverified.",
+    "Content recommendation is weaker than the popularity baseline on this one offline split; no online or statistical significance claim.",
+    "The initial 14 live cases verify tool calls and structured outputs; an incorrect community explanation was retained as failure evidence and corrected with current-configuration grounded summaries.",
+    "Other free-form model replies have known-error checks, not a universal semantic guarantee.",
+    "Resource timings describe the recorded local operation; array/matrix storage is not process peak memory.",
+    "Single-machine Hadoop standalone and one service process were tested; multi-node or multi-instance execution was not tested."
+  ]
+}

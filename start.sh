@@ -25,6 +25,10 @@ if [ -f "$project_dir/.env" ]; then
   . "$project_dir/.env"
   set +a
 fi
+if [ -x "$project_dir/.venv/bin/python3" ]; then
+  PATH="$project_dir/.venv/bin:$PATH"
+  export PATH
+fi
 
 if ! command -v python3 >/dev/null 2>&1; then
   printf 'Python 3.10+ is required.\n' >&2
@@ -34,8 +38,9 @@ if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
   printf 'Python 3.10+ is required.\n' >&2
   exit 1
 fi
-if ! python3 -c 'import numpy, sklearn, joblib' >/dev/null 2>&1; then
-  printf 'Warning: iteration-two analysis dependencies are missing. Run: python3 -m pip install -r requirements-analysis.txt\n' >&2
+if ! python3 -c 'import numpy, sklearn, joblib, networkx, scipy' >/dev/null 2>&1; then
+  printf 'Analysis and graph dependencies are missing. Run: python3 -m pip install -r requirements-analysis.txt\n' >&2
+  exit 1
 fi
 if [ -z "${DEEPSEEK_API_KEY:-}" ]; then
   printf 'Warning: DEEPSEEK_API_KEY is unset; model chat will be unavailable.\n' >&2

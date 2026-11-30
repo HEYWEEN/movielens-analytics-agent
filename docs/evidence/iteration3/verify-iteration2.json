@@ -1,0 +1,14 @@
+{
+  "status": "verified",
+  "analysis_version": "609fafdaac5ef6a7",
+  "source_clean_data_version": "8891cc6d797569c0",
+  "split_rows": {
+    "train": 800168,
+    "validation": 100021,
+    "test": 100020
+  },
+  "eligible_users": 5301,
+  "artifacts": 5,
+  "verified_tools": 6,
+  "registered_tools": 6
+}

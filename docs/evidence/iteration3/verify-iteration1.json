@@ -1,0 +1,19 @@
+{
+  "task_id": "f097d827b317",
+  "engine": "hadoop-streaming",
+  "raw_scores": {
+    "Accurate": 91.211,
+    "Complete": 99.232,
+    "Unique": 95.69,
+    "Up-to-date": 2.066,
+    "Consistent": 97.503
+  },
+  "clean_scores": {
+    "Accurate": 99.968,
+    "Complete": 100.0,
+    "Unique": 100.0,
+    "Up-to-date": 2.168,
+    "Consistent": 100.0
+  },
+  "clean_data_version": "8891cc6d797569c0"
+}

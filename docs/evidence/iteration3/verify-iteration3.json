@@ -1,0 +1,24 @@
+{
+  "status": "verified",
+  "graph_version": "4ba53e04a21a1dd35b1a",
+  "projection_version": "8133b664570b171f1413",
+  "verified_independent_tools": 6,
+  "verified_recommendation_paths": 18,
+  "entity_counts": {
+    "genre": 18,
+    "movie": 3662,
+    "user": 5400,
+    "user_group": 10
+  },
+  "relation_counts": {
+    "has_genre": 6142,
+    "member_of_user_group": 10602,
+    "rated": 800168
+  },
+  "heldout_exclusion": {
+    "validation": 100021,
+    "test": 100020
+  },
+  "pagerank_crosscheck": "both algorithms match independent NetworkX implementation",
+  "isolated_movies_unassigned": 367
+}

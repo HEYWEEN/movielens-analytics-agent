@@ -437,6 +437,7 @@
       *,*:before,*:after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
     }
   </style>
+<link rel="stylesheet" href="/graph-ui.css">
 </head>
 <body>
 <a class="skip-link" href="#prompt">跳到输入框</a>
@@ -451,17 +452,18 @@
   <main class="chat-panel">
     <header class="chat-header"><div class="header-title"><span class="header-kicker">MOVIELENS / WORKSPACE</span><h1 id="conversationTitle">新对话</h1></div><div class="header-meta"><span id="engineBadge" class="engine-pill">数据引擎待确认</span><span id="headerTask" class="task-short">尚无任务</span><button id="inspectorToggle" class="inspector-toggle" type="button" aria-label="切换工作记录" aria-expanded="false" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>工作记录</button></div></header>
     <div id="conversationBody" class="conversation-body" role="log" aria-live="polite">
-      <div id="emptyConversation" class="empty-conversation"><span class="empty-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 18 4-12 4 8 4-6 4 10M3 20h18"/></svg></span><h2>从电影评分，了解观影偏好</h2><p>预测高分、探索用户群体，或继续追问已有结果。</p><div class="starter-label">可以这样开始</div><div class="starter-list"><button class="starter" type="button" data-prompt="先看看我们现有的数据和分析结果，告诉我有什么值得关注。"><span class="starter-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M16 15l2 2 3-4"/></svg></span><strong>看看已有结果</strong><span>让 Agent 读取报告并解读</span></button><button class="starter" type="button" data-prompt="帮我判断 635 号用户会不会喜欢 1 号电影，比较一下两个模型。"><span class="starter-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5h16M7 15l4-4 3 2 5-6"/></svg></span><strong>预测高分</strong><span>对照模型的概率与评价</span></button><button class="starter" type="button" data-prompt="这些用户大致可以分成哪些群体？根据现有结果解释一下。"><span class="starter-icon"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="10" cy="15" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><strong>理解用户群体</strong><span>查看聚类归属与群体摘要</span></button></div></div>
+      <div id="emptyConversation" class="empty-conversation"><span class="empty-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 18 4-12 4 8 4-6 4 10M3 20h18"/></svg></span><h2>从电影评分，了解观影偏好</h2><p>预测高分、探索用户群体，或继续追问已有结果。</p><div class="starter-label">可以这样开始</div><div class="starter-list"><button class="starter" type="button" data-prompt="先看看我们现有的数据和分析结果，告诉我有什么值得关注。"><span class="starter-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 15h10M16 15l2 2 3-4"/></svg></span><strong>看看已有结果</strong><span>让 Agent 读取报告并解读</span></button><button class="starter" type="button" data-prompt="帮我判断 635 号用户会不会喜欢 1 号电影，比较一下两个模型。"><span class="starter-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5h16M7 15l4-4 3 2 5-6"/></svg></span><strong>预测高分</strong><span>对照模型的概率与评价</span></button><button class="starter" type="button" data-prompt="这些用户大致可以分成哪些群体？根据现有结果解释一下。"><span class="starter-icon"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2"/><circle cx="15" cy="6" r="2"/><circle cx="10" cy="15" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><strong>理解用户群体</strong><span>查看聚类归属与群体摘要</span></button><button class="starter" type="button" data-prompt="请基于当前前两轮结果构建并校验知识图谱。"><strong>构建知识图谱</strong><span>准备推荐、电影社区与链接分析</span></button></div></div>
       <div id="messages"></div>
       <div id="timeline" class="timeline" hidden></div>
       <div id="analysisActivity" class="task-activity" hidden></div>
-      <div id="analysisResults" hidden></div>
-      <section id="results" class="details" hidden aria-labelledby="resultsTitle"><div class="panel-head"><h2 id="resultsTitle">清洗结果与评估依据</h2></div><div class="details-grid"><div class="detail-block"><h3>数据量变化</h3><div id="counts" class="table-wrap"></div><h3 style="margin-top:22px">异常处置</h3><div id="issues"></div></div><div class="detail-block"><h3>结果解释</h3><div id="explanations"></div><details><summary>评分公式与局限</summary><div id="methods"></div><div id="limitations"></div></details><details><summary>清洗数据样例</summary><pre id="samples">正在读取…</pre></details></div></div><p id="versions" class="version-line"></p></section>
+      <div id="analysisResults" hidden></div><div id="graphOverview" hidden></div>
+      <details id="results" class="details" hidden aria-labelledby="resultsTitle"><summary class="panel-head"><h2 id="resultsTitle">清洗结果、数据样例与评估依据</h2></summary><div class="details-grid"><div class="detail-block"><h3>数据量变化</h3><div id="counts" class="table-wrap"></div><h3 style="margin-top:22px">异常处置</h3><div id="issues"></div></div><div class="detail-block"><h3>结果解释</h3><div id="explanations"></div><details><summary>评分公式与局限</summary><div id="methods"></div><div id="limitations"></div></details><details><summary>清洗数据样例</summary><pre id="samples">正在读取…</pre></details></div></div><p id="versions" class="version-line"></p></details>
     </div>
     <div class="composer-wrap"><div class="composer"><label for="prompt" class="sr-only">向 Agent 提问</label><textarea id="prompt" aria-label="向 Agent 提问" placeholder="描述你想做的事，或问问现有结果…"></textarea><div class="composer-bottom"><button id="configToggle" class="tool-toggle" type="button" aria-expanded="false" aria-controls="configPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4M15 10v4M11 15v4"/></svg>选项</button><span class="composer-model">DeepSeek</span><span class="composer-tip">↵ 发送</span><span class="composer-spacer"></span><button id="send" class="send" type="button" aria-label="发送消息"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div><div id="configPanel" class="config-panel" aria-label="任务选项" hidden><div class="config-head"><h2>任务选项</h2><button id="configClose" class="icon-button" type="button" aria-label="关闭任务选项"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="field"><span class="field-label">数据版本</span><div class="picker" data-select="dataVersion"><select id="dataVersion" class="sr-only" aria-hidden="true" tabindex="-1"></select><button class="picker-trigger" type="button" aria-label="选择数据版本" aria-haspopup="listbox" aria-expanded="false"><span class="picker-value">读取中…</span><span class="picker-chevron" aria-hidden="true"></span></button><div class="picker-menu" role="listbox" aria-label="数据版本" hidden></div></div></div><div class="field"><span class="field-label">清洗规则</span><div class="picker" data-select="ruleVersion"><select id="ruleVersion" class="sr-only" aria-hidden="true" tabindex="-1"></select><button class="picker-trigger" type="button" aria-label="选择规则版本" aria-haspopup="listbox" aria-expanded="false"><span class="picker-value">读取中…</span><span class="picker-chevron" aria-hidden="true"></span></button><div class="picker-menu" role="listbox" aria-label="清洗规则" hidden></div></div></div><div class="field"><span class="field-label">评分配置</span><div class="picker" data-select="scoreConfig"><select id="scoreConfig" class="sr-only" aria-hidden="true" tabindex="-1"></select><button class="picker-trigger" type="button" aria-label="选择评分配置" aria-haspopup="listbox" aria-expanded="false"><span class="picker-value">读取中…</span><span class="picker-chevron" aria-hidden="true"></span></button><div class="picker-menu" role="listbox" aria-label="评分配置" hidden></div></div></div><div class="config-divider">分析配置 <span>留空使用已登记默认值</span></div><div class="field"><label class="field-label" for="sourceTaskInput">来源清洗任务 ID</label><input id="sourceTaskInput" class="config-input" type="text" maxlength="12" placeholder="可输入 12 位任务 ID"></div><div class="field"><label class="field-label" for="clusterCount">群体数</label><input id="clusterCount" class="config-input" type="number" min="2" max="10" placeholder="默认配置"></div><div class="field"><label class="field-label" for="targetDimensions">目标维数</label><input id="targetDimensions" class="config-input" type="number" min="2" max="10" placeholder="默认 2 维"></div><div class="field"><label class="field-label" for="informationThreshold">信息保留阈值</label><input id="informationThreshold" class="config-input" type="number" min="0.5" max="0.99" step="0.01" placeholder="与目标维数二选一"></div><div class="field"><label class="field-label" for="userIds">指定 UserID</label><input id="userIds" class="config-input" type="text" placeholder="如 1, 42, 126"></div><p class="config-note">指定维数与信息保留阈值二选一。UserID 只筛选已发布模型的查询结果或坐标，不会据此重新训练；调整群体数或维数将创建全量分析任务。二维图显示前两维。</p></div><div id="notice" class="notice" role="status" aria-live="polite" hidden></div></div>
   </main>
-  <aside id="inspector" class="inspector" aria-label="任务和产物" hidden><div class="inspector-head"><h2>工作记录</h2><button id="inspectorClose" class="icon-button" type="button" aria-label="收起工作记录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="inspector-tabs"><button id="taskTab" class="inspector-tab active" type="button" aria-selected="true">任务</button><button id="filesTab" class="inspector-tab" type="button" aria-selected="false">产物</button></div><div class="sidebar"><div id="taskPane"><section class="panel overview" aria-labelledby="overviewTitle"><div class="panel-head"><h2 id="overviewTitle">执行状态</h2><span id="statusPill" class="state-pill">未开始</span></div><dl><dt>任务 ID</dt><dd id="taskId">—</dd><dt>执行引擎</dt><dd id="taskEngine">—</dd><dt>当前阶段</dt><dd id="currentStage">等待请求</dd><dt>整体进度</dt><dd><div class="progress-track" role="progressbar" aria-label="任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill" class="progress-fill"></div></div><span id="progressLabel">0 / 4</span></dd></dl></section><section id="analysisContext" class="panel analysis-context"><div class="panel-head"><h2>分析任务</h2><span id="analysisState" class="state-pill">未开始</span></div><div class="context-row"><span>运行 ID</span><strong id="analysisTaskId">—</strong></div><div class="context-row"><span>阶段</span><strong id="analysisStage">等待请求</strong></div><p id="analysisHint">选择已完成的清洗任务，或在任务配置中输入任务 ID。</p><div class="source-picker"><label for="sourceTaskSelect">数据来源</label><select id="sourceTaskSelect"><option value="">读取已验证任务…</option></select></div><div class="context-actions"><button id="startAnalysis" type="button" disabled>启动迭代二分析</button></div></section><details class="panel quality" aria-labelledby="qualityTitle" hidden><summary class="panel-head"><h2 id="qualityTitle">数据质量</h2><span id="qualityState" class="state-pill">等待结果</span></summary><div id="scores" class="quality-grid"></div></details></div><div id="filesPane" hidden><section class="panel evidence" aria-labelledby="evidenceTitle"><div class="panel-head"><h2 id="evidenceTitle">结果与证据</h2><span id="evidenceState" class="state-pill">未生成</span></div><p id="evidenceHint">任务完成后在这里查看真实报告、数据样例与图表。</p><div id="evidenceLinks" class="evidence-links"><span>评估报告</span><span>产物清单</span><span>异常记录</span></div></section><section class="panel"><div class="panel-head"><h2>分析产物</h2><span id="analysisFilesState" class="state-pill">未生成</span></div><div id="analysisLinks" class="evidence-links"><span>分析报告</span><span>用户画像</span><span>模型评价</span></div></section></div></div></aside>
+  <aside id="inspector" class="inspector" aria-label="任务和产物" hidden><div class="inspector-head"><h2>工作记录</h2><button id="inspectorClose" class="icon-button" type="button" aria-label="收起工作记录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="inspector-tabs"><button id="taskTab" class="inspector-tab active" type="button" aria-selected="true">任务</button><button id="filesTab" class="inspector-tab" type="button" aria-selected="false">产物</button></div><div class="sidebar"><div id="taskPane"><section class="panel"><div class="panel-head"><h2>迭代三 · 知识图谱</h2><span id="graphState" class="state-pill">未构建</span></div><p id="graphTaskId" class="graph-version">—</p><p class="graph-note">继承当前清洗和迭代二来源。校验通过后才可执行推荐、电影社区和链接分析。</p><button id="buildGraph" type="button" class="graph-action">构建当前来源图谱</button></section><section class="panel overview" aria-labelledby="overviewTitle"><div class="panel-head"><h2 id="overviewTitle">执行状态</h2><span id="statusPill" class="state-pill">未开始</span></div><dl><dt>任务 ID</dt><dd id="taskId">—</dd><dt>执行引擎</dt><dd id="taskEngine">—</dd><dt>当前阶段</dt><dd id="currentStage">等待请求</dd><dt>整体进度</dt><dd><div class="progress-track" role="progressbar" aria-label="任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill" class="progress-fill"></div></div><span id="progressLabel">0 / 4</span></dd></dl></section><section id="analysisContext" class="panel analysis-context"><div class="panel-head"><h2>分析任务</h2><span id="analysisState" class="state-pill">未开始</span></div><div class="context-row"><span>运行 ID</span><strong id="analysisTaskId">—</strong></div><div class="context-row"><span>阶段</span><strong id="analysisStage">等待请求</strong></div><p id="analysisHint">选择已完成的清洗任务，或在任务配置中输入任务 ID。</p><div class="source-picker"><label for="sourceTaskSelect">数据来源</label><select id="sourceTaskSelect"><option value="">读取已验证任务…</option></select></div><div class="context-actions"><button id="startAnalysis" type="button" disabled>启动迭代二分析</button></div></section><details class="panel quality" aria-labelledby="qualityTitle" hidden><summary class="panel-head"><h2 id="qualityTitle">数据质量</h2><span id="qualityState" class="state-pill">等待结果</span></summary><div id="scores" class="quality-grid"></div></details></div><div id="filesPane" hidden><section class="panel evidence" aria-labelledby="evidenceTitle"><div class="panel-head"><h2 id="evidenceTitle">结果与证据</h2><span id="evidenceState" class="state-pill">未生成</span></div><p id="evidenceHint">任务完成后在这里查看真实报告、数据样例与图表。</p><div id="evidenceLinks" class="evidence-links"><span>评估报告</span><span>产物清单</span><span>异常记录</span></div></section><section class="panel"><div class="panel-head"><h2>分析产物</h2><span id="analysisFilesState" class="state-pill">未生成</span></div><div id="analysisLinks" class="evidence-links"><span>分析报告</span><span>用户画像</span><span>模型评价</span></div></section></div></div></aside>
 </div>
+<script src="/graph-ui.js"></script>
 <script>
   let taskId = null, timer = null, lastStatus = null;
   const $ = id => document.getElementById(id);
@@ -522,15 +524,17 @@
     const entry = {id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), title: sessionTitle(message), updated: Date.now(), taskId: null, analysisTaskId: null, messages: [], schemaVersion: 3};
     sessions.unshift(entry); activeSessionId = entry.id; saveSessions(); renderSessionList(); return entry;
   }
-  function touchSession() { const session = currentSession(); if (!session) return; session.taskId = taskId; session.analysisTaskId = analysisTaskId; session.updated = Date.now(); sessions.sort((a,b) => b.updated-a.updated); saveSessions(); renderSessionList(); }
+  function touchSession() { const session = currentSession(); if (!session) return; session.taskId = taskId; session.analysisTaskId = analysisTaskId; if(typeof GraphUI!=='undefined')session.graphTaskId=GraphUI.id(); session.updated = Date.now(); sessions.sort((a,b) => b.updated-a.updated); saveSessions(); renderSessionList(); }
   function restoreSession(id) {
     const session = sessions.find(x => x.id === id); if (!session) return;
-    resetView(false); activeSessionId = id; taskId = session.taskId || null; analysisTaskId = session.analysisTaskId || null;
+    resetView(false); activeSessionId = id; taskId = session.taskId || null; analysisTaskId = session.analysisTaskId || null;preferredSourceTaskId=taskId;
+    if(typeof GraphUI!=='undefined')GraphUI.bindSession(session);
     normalizeSession(session);
     for (const message of session.messages) {
       const box=addMessage(message.role,message.content,false,message.time,message);
       if(message.toolEvents?.length)renderToolEvents(message.toolEvents,box);
       if(message.analysis)attachMessageResults(box,message);
+      if(typeof GraphUI!=='undefined'&&message.graphResults)GraphUI.attach(box,message);
     }
     saveSessions();
     renderSessionList(); if (taskId && [...$('sourceTaskSelect').options].some(option=>option.value===taskId)) $('sourceTaskSelect').value=taskId; updateStartAnalysisAvailability(); if (taskId) poll(); if (analysisTaskId) pollAnalysis();
@@ -541,9 +545,18 @@
     $('modelLabel').textContent = configured ? 'DeepSeek · ' + model : 'DeepSeek 未配置';
     $('modelNote').textContent = configured ? '会话记录仅保存在此浏览器。' : '设置 DEEPSEEK_API_KEY 后可使用模型对话。';
   }
+  function clearAnalysisSelection() {
+    if(typeof GraphUI!=='undefined')GraphUI.reset();
+    analysisTaskId=null;lastAnalysisStatus=null;presentationTaskId=null;reportData=null;coordinateData=null;
+    if(analysisTimer)clearInterval(analysisTimer);analysisTimer=null;
+    $('analysisResults').hidden=true;$('analysisActivity').hidden=true;
+    $('analysisTaskId').textContent='—';$('analysisState').textContent='未开始';$('analysisState').className='state-pill';
+    $('analysisStage').textContent='等待新来源分析';$('analysisHint').textContent='新清洗来源尚未分析，请启动迭代二。';
+    $('analysisFilesState').textContent='未生成';$('analysisLinks').innerHTML='<span>新来源尚无分析产物</span>';
+  }
   function selectedSourceTaskId() {
     const typed=$('sourceTaskInput').value.trim();
-    return typed || $('sourceTaskSelect').value || taskId || '';
+    return typed || preferredSourceTaskId || $('sourceTaskSelect').value || taskId || '';
   }
   function readAnalysisConfig() {
     const config={};
@@ -801,14 +814,15 @@
     const bundle=await loadAnalysisBundle(id);
     if(id!==analysisTaskId || sessionId!==activeSessionId)return;
     coordinateData=bundle.coordinates;
-    $('timeline').hidden=true;$('results').hidden=true;
+    $('timeline').hidden=true;
     for(const message of currentSession()?.messages || [])if(message.analysis?.taskId===id)message.analysis.pending=false;
     for(const view of resultViews.values())if(view.taskId===id)view.update(bundle);
     saveSessions();
     if(!currentSession()?.messages.some(message=>message.analysis)) {
       overviewViewController=createAnalysisView($('analysisResults'),{taskId:id,results:[],tab:'overview'},bundle);
     } else $('analysisResults').hidden=true;
-    if (!taskId && /^[0-9a-f]{12}$/i.test(source.task_id || '')) { taskId=source.task_id; localStorage.lab2TaskId=taskId; touchSession(); poll(); }
+    if(typeof GraphUI!=='undefined' && GraphUI.id())$('analysisResults').hidden=true;
+    if (taskId!==source.task_id && /^[0-9a-f]{12}$/i.test(source.task_id || '')) { taskId=source.task_id; localStorage.lab2TaskId=taskId; touchSession(); poll(); }
     if ([...$('sourceTaskSelect').options].some(option=>option.value===source.task_id)) $('sourceTaskSelect').value=source.task_id;
     else if (preferredSourceTaskId) loadSourceTasks(preferredSourceTaskId);
     updateStartAnalysisAvailability();
@@ -909,6 +923,7 @@
     return box;
   }
   function resetView(clearActive=true) {
+    if(typeof GraphUI!=='undefined')GraphUI.reset();
     taskId=null; analysisTaskId=null; lastStatus=null; lastAnalysisStatus=null; preferredSourceTaskId=null;
     reportData=null;coordinateData=null;presentationTaskId=null;
     for(const view of resultViews.values())view.destroy();
@@ -967,12 +982,12 @@
     $('prompt').value=''; $('prompt').style.height='58px'; $('send').disabled=true; $('newTask').disabled=true; notice(''); addMessage('user',message);
     const pending=createPendingMessage();
     try {
-      const data=await streamAgent({message,task_id:taskId || sourceTaskId || null,source_task_id:sourceTaskId || null,analysis_task_id:analysisTaskId,history,analysis_config:analysisConfig,user_ids:userIds,data_version:$('dataVersion').value,rule_version:$('ruleVersion').value,score_config_version:$('scoreConfig').value},pending);
+      const data=await streamAgent({message,task_id:taskId || sourceTaskId || null,source_task_id:sourceTaskId || null,analysis_task_id:analysisTaskId,graph_task_id:typeof GraphUI!=='undefined'?GraphUI.id():null,history,analysis_config:analysisConfig,user_ids:userIds,data_version:$('dataVersion').value,rule_version:$('ruleVersion').value,score_config_version:$('scoreConfig').value},pending);
       let reply=data.reply || (data.status==='unavailable' ? '当前分析不可用。' : '请求已收到。');
       if(data.error && pending.dataset.streamText)reply=pending.dataset.streamText+'\n\n'+reply;
       const answerBox=finishStreamMessage(pending,reply);
       if (data.tool_events?.length) {answerBox.messageRecord.toolEvents=data.tool_events;renderToolEvents(data.tool_events,answerBox);}
-      if (data.task_id) { const changed=taskId!==data.task_id; taskId=data.task_id; localStorage.lab2TaskId=taskId; if (changed) { $('results').hidden=true; renderPendingScores(); } touchSession(); await poll(); }
+      if (data.task_id) { const changed=taskId!==data.task_id; taskId=data.task_id; preferredSourceTaskId=taskId; $('sourceTaskInput').value=''; $('sourceTaskSelect').value=taskId; localStorage.lab2TaskId=taskId; if (changed || data.reset_analysis) { clearAnalysisSelection(); $('results').hidden=true; renderPendingScores(); } touchSession(); await poll(); }
       if (data.analysis_task_id) { const changed=analysisTaskId!==data.analysis_task_id; analysisTaskId=data.analysis_task_id; if (changed) $('analysisResults').hidden=true; touchSession(); if (changed || lastAnalysisStatus!=='complete') await pollAnalysis(); }
       const returned=(Array.isArray(data.results)&&data.results.length ? data.results.map(entry=>entry.result) : data.result ? [data.result] : []).filter(item=>item && (item.task || item.results || item.reason));
       const cards=[],messageRecord=answerBox.messageRecord;
@@ -987,6 +1002,7 @@
           ...(turnReport?{report:turnReport,tab:'overview'}:{})};
         attachMessageResults(answerBox,messageRecord);
       }
+      if(typeof GraphUI!=='undefined')await GraphUI.handleAnswer(data,answerBox,messageRecord);
       touchSession();
       if (data.error==='missing_api_key') notice('当前服务未配置 DeepSeek，请设置后重启。',true);
       (answerBox.querySelector('.message-results') || answerBox).scrollIntoView({block:'start',behavior:'smooth'});
@@ -1009,7 +1025,7 @@
     } catch(e) { if (taskId!==requestedTask) return; notice('状态读取失败：'+e.message,true); if (timer) clearInterval(timer); timer=null; }
   }
   function renderReport(report) {
-    $('emptyConversation').hidden=true; $('results').hidden = Boolean(analysisTaskId && lastAnalysisStatus==='complete'); document.querySelector('.quality').hidden=false; $('qualityState').textContent = '已生成'; $('qualityState').className = 'state-pill complete';
+    $('emptyConversation').hidden=true; $('results').hidden=false; document.querySelector('.quality').hidden=false; $('qualityState').textContent = '已生成'; $('qualityState').className = 'state-pill complete';
     $('scores').innerHTML = Object.entries(report.raw.scores).map(([name,before]) => {
       const after = report.clean.scores[name], delta = before == null || after == null ? null : after-before;
       const rawEvidence = report.score_evidence?.raw?.[name], cleanEvidence = report.score_evidence?.clean?.[name];
@@ -1067,8 +1083,8 @@
       analysisTaskId=data.analysis_task_id; touchSession(); renderAnalysisStatus({analysis_task_id:analysisTaskId,status:data.status || 'queued',stage:'queued',progress:data.reply || '来源清洗任务 '+source+' · 等待运行'}); await pollAnalysis();
     } catch(e) {notice('分析任务未启动：'+e.message,true);updateStartAnalysisAvailability();}
   });
-  $('sourceTaskSelect').addEventListener('change',updateStartAnalysisAvailability);
-  $('sourceTaskInput').addEventListener('input',updateStartAnalysisAvailability);
+  $('sourceTaskSelect').addEventListener('change',()=>{preferredSourceTaskId=$('sourceTaskSelect').value;clearAnalysisSelection();touchSession();updateStartAnalysisAvailability();});
+  $('sourceTaskInput').addEventListener('input',()=>{clearAnalysisSelection();touchSession();updateStartAnalysisAvailability();});
   document.querySelectorAll('.config-input').forEach(input=>input.addEventListener('input',()=>notice('')));
   $('targetDimensions').addEventListener('input',()=>{$('informationThreshold').disabled=Boolean($('targetDimensions').value);});
   $('informationThreshold').addEventListener('input',()=>{$('targetDimensions').disabled=Boolean($('informationThreshold').value);});
@@ -1134,6 +1150,7 @@
     }
     renderModelStatus(config.agent); loadSourceTasks(config.latest_analysis_source_task_id || config.latest_source_task_id);
     if (!sessions.length && config.latest_analysis_task_id) { createSession('已有迭代二分析'); analysisTaskId=config.latest_analysis_task_id; touchSession(); pollAnalysis(); }
+    if(typeof GraphUI!=='undefined')GraphUI.init(config);
   }).catch(e=>notice('配置读取失败：'+e.message+'。请通过服务地址打开页面。',true));
   if (sessions.length) restoreSession(sessions[0].id);
   else if (localStorage.lab2TaskId) { const session=createSession('上次清洗任务'); taskId=localStorage.lab2TaskId; touchSession(); poll(); }

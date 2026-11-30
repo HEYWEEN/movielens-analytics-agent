@@ -13,6 +13,30 @@ from movielens_agent.core import deepseek_client
 
 
 class DeepSeekAgentTests(unittest.TestCase):
+    def test_new_governance_replaces_source_and_detaches_old_analysis_in_same_turn(self):
+        def call(name):
+            return {'message': {'role': 'assistant', 'content': None, 'tool_calls': [{
+                'id': name, 'type': 'function', 'function': {'name': name, 'arguments': '{}'}}]},
+                'model': 'test', 'finish_reason': 'tool_calls'}
+        final = {'message': {'role': 'assistant', 'content': '新清洗任务已提交。'},
+                 'model': 'test', 'finish_reason': 'stop'}
+        with patch.dict(os.environ, {'DEEPSEEK_API_KEY': 'private-test-key'}), \
+             patch.object(server, 'deepseek_complete', side_effect=[
+                 call('start_governance'), call('get_governance_status'), final]) as provider, \
+             patch.object(server, '_tool_dispatch', side_effect=[
+                 {'status': 'queued', 'task_id': '222222222222'}, {'status': 'running'}]) as dispatch:
+            result = server.agent_chat_llm('请重新清洗并查看状态',
+                                          source_task_id='111111111111',
+                                          analysis_task_id='aaaaaaaaaaaa')
+        self.assertEqual(result['source_task_id'], '222222222222')
+        self.assertTrue(result['reset_analysis'])
+        self.assertNotIn('analysis_task_id', result)
+        self.assertEqual(dispatch.call_args_list[1].args[2:4], ('222222222222', None))
+        messages = provider.call_args.args[0]
+        for index, message in enumerate(messages):
+            if message.get('role') == 'assistant' and message.get('tool_calls'):
+                self.assertEqual(messages[index + 1]['role'], 'tool')
+
     def test_compact_report_preserves_nested_measured_values(self):
         value = {'report': {'classification': {'algorithms': {'logistic_regression': {
             'test': {'f1': 0.7454}, 'params': {'C': 1.0}}}}}}

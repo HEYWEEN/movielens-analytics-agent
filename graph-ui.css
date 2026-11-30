@@ -1,0 +1,31 @@
+.graph-panel,.graph-result {margin:22px auto;max-width:880px;border:1px solid #dfd9cd;border-radius:16px;background:var(--surface);overflow:hidden}
+.graph-heading {display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid #eee8df}
+.graph-heading h2,.graph-heading h3 {font-size:18px;margin:0;flex:1}.graph-label{color:#b66b4d;font:11px system-ui;letter-spacing:.08em}
+.graph-body {padding:22px 24px}.graph-body h4{margin:10px 0;font-size:16px}.graph-body p{line-height:1.7}
+.graph-stats {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 18px}
+.graph-stat {padding:14px;background:#f4f1ea;border-radius:10px}.graph-stat strong{display:block;font-size:24px;font-weight:500}.graph-stat span{font-size:12px;color:var(--muted)}
+.graph-version {font:12px ui-monospace,monospace;overflow-wrap:anywhere;color:var(--muted);margin:12px 0}
+.graph-algorithms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.graph-algorithm{min-width:0;padding:18px;border:1px solid #e6dfd3;border-radius:12px}
+.graph-result table{width:100%;font-size:12px;border-collapse:collapse}.graph-result th,.graph-result td{padding:10px 7px;border-bottom:1px solid #eee8df;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.graph-result th{color:var(--muted);font-weight:500}.graph-result .movie-title{font-size:13px;font-weight:500}
+.graph-result .graph-score{white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums;width:1%}
+.graph-note{font-size:12px;color:var(--muted);line-height:1.65}.graph-alert{padding:14px;background:#fbf0df;color:#775d2f;border-radius:9px;font-size:13px}
+.graph-error{padding:18px;border-left:3px solid #bd7154;background:#faf1eb}.graph-error strong{display:block;margin-bottom:8px}
+.graph-result details{margin:12px 0}.graph-result summary,.graph-panel summary{cursor:pointer;font-size:13px;padding:8px 0}
+.graph-result pre,.graph-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;font:11px/1.6 ui-monospace,monospace;background:#f5f3ed;padding:12px;border-radius:8px}
+.graph-result a,.graph-panel a{color:#a75f43;text-decoration:none}.graph-result a:hover,.graph-panel a:hover{text-decoration:underline}
+.graph-node-link{border:0;background:transparent;padding:0;color:#9e5e44;font:inherit;text-align:left;cursor:pointer}.graph-node-link:hover{text-decoration:underline}
+.graph-network{width:100%;height:auto;max-height:470px;display:block;background:#fbfaf7;border:1px solid #eee8df;border-radius:10px}
+.graph-network [data-entity-id]{cursor:pointer;outline:none}.graph-network [data-entity-id]:focus circle{stroke:#222;stroke-width:3}
+.graph-node-detail{padding:12px 14px;background:#f5f3ed;border-radius:9px;margin:10px 0;font-size:12px;max-height:380px;overflow:auto}
+.graph-node-detail:empty{display:none}.graph-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}
+.graph-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.graph-controls{border-top:1px solid #eee8df;margin-top:22px;padding-top:16px}.graph-fields{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.graph-fields label{display:flex;flex-direction:column;gap:5px;flex:1;min-width:110px;font-size:12px;color:var(--muted)}
+.graph-fields input,.graph-fields select{border:1px solid #ddd5c7;border-radius:7px;padding:9px;background:#fffdf9;color:var(--ink);font:13px system-ui;width:100%;min-width:0}
+.graph-action{padding:10px 14px;border:1px solid #b66b4d;border-radius:8px;background:#b66b4d;color:white;font:13px system-ui;cursor:pointer}
+.graph-action.secondary{background:transparent;color:#a75f43}.graph-action:disabled{opacity:.45;cursor:not-allowed}
+.graph-steps{display:flex;flex-direction:column;gap:6px;padding:14px 0;font-size:13px;color:var(--muted)}
+.graph-result .graph-body>.graph-network{margin-top:14px}.graph-downloads{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;margin-top:18px}
+.graph-query-pending{opacity:.6;pointer-events:none}.graph-query-note{min-height:24px;color:#a75f43;font-size:13px}
+@media(max-width:1100px){.graph-algorithms{grid-template-columns:1fr}.graph-stats{grid-template-columns:repeat(2,1fr)}}

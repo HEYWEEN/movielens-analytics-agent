@@ -53,27 +53,30 @@ def load_dataset(source_dir: str | Path) -> Dataset:
         raise ValueError("迭代一产物缺少有效的 T1/T2 时间边界。")
 
     users = {}
-    for line in (source_dir / "users_clean.dat").open(encoding="utf-8"):
-        uid, gender, age, occupation, _ = line.rstrip("\n").split("::")
-        users[int(uid)] = (gender, int(age), int(occupation))
+    with (source_dir / "users_clean.dat").open(encoding="utf-8") as input_stream:
+        for line in input_stream:
+            uid, gender, age, occupation, _ = line.rstrip("\n").split("::")
+            users[int(uid)] = (gender, int(age), int(occupation))
     movies = {}
-    for line in (source_dir / "movies_clean.dat").open(encoding="utf-8"):
-        mid, title, genres = line.rstrip("\n").split("::")
-        flags = np.zeros(len(GENRES), dtype=np.float32)
-        for genre in genres.split("|"):
-            flags[GENRE_INDEX[genre]] = 1
-        year_match = re.search(r"\((\d{4})\)\s*$", title)
-        movies[int(mid)] = {
-            "title": title,
-            "genres": genres.split("|"),
-            "flags": flags,
-            "year": int(year_match.group(1)) if year_match else None,
-        }
+    with (source_dir / "movies_clean.dat").open(encoding="utf-8") as input_stream:
+        for line in input_stream:
+            mid, title, genres = line.rstrip("\n").split("::")
+            flags = np.zeros(len(GENRES), dtype=np.float32)
+            for genre in genres.split("|"):
+                flags[GENRE_INDEX[genre]] = 1
+            year_match = re.search(r"\((\d{4})\)\s*$", title)
+            movies[int(mid)] = {
+                "title": title,
+                "genres": genres.split("|"),
+                "flags": flags,
+                "year": int(year_match.group(1)) if year_match else None,
+            }
     uids, mids, values, times = [], [], [], []
-    for line in (source_dir / "ratings_clean.dat").open(encoding="utf-8"):
-        uid, mid, value, timestamp = line.rstrip("\n").split("::")
-        uids.append(int(uid)); mids.append(int(mid))
-        values.append(int(value)); times.append(int(timestamp))
+    with (source_dir / "ratings_clean.dat").open(encoding="utf-8") as input_stream:
+        for line in input_stream:
+            uid, mid, value, timestamp = line.rstrip("\n").split("::")
+            uids.append(int(uid)); mids.append(int(mid))
+            values.append(int(value)); times.append(int(timestamp))
     user_ids = np.asarray(uids, dtype=np.int32)
     movie_ids = np.asarray(mids, dtype=np.int32)
     ratings = np.asarray(values, dtype=np.uint8)

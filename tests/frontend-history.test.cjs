@@ -108,3 +108,24 @@ test('numbered reply paragraphs preserve their ordinal values across blank lines
   assert.match(html,/<ol start="2">/);
   assert.match(html,/<ol start="3">/);
 });
+
+test('new governance selects its source immediately and releases the old analysis',async()=>{
+  const a=app();await send(a,prediction,'first prediction');
+  a.run("taskId='111111111111';analysisTaskId='aaaaaaaaaaaa';preferredSourceTaskId='111111111111';$('sourceTaskSelect').value='111111111111';streamAgent=async()=>({reply:'新任务已提交',task_id:'222222222222',reset_analysis:true});$('prompt').value='重新清洗';");
+  await a.run('send()');
+  // A running source is not yet an available dropdown option. It still must
+  // override the old source before and after the dropdown refresh.
+  a.run("$('sourceTaskSelect').value='111111111111'");
+  assert.equal(a.run('selectedSourceTaskId()'),'222222222222');
+  assert.equal(a.run('analysisTaskId'),null);
+  assert.equal(a.run('resultViews.size'),1);
+});
+
+test('completed analysis does not hide an explicitly read governance report',()=>{
+  const a=app();
+  const counts={users:{rows:1},movies:{rows:1},ratings:{rows:1}};
+  const report={raw:{scores:{Accurate:99},counts},clean:{scores:{Accurate:99},counts},
+    interpretation:{},limitations:[],issues:{},examples:[],normalized_records:{users:0,movies:0,ratings:0},time_boundaries:{},quality_method:{}};
+  a.run(`analysisTaskId='aaaaaaaaaaaa';lastAnalysisStatus='complete';getJson=async()=>({table:'users',sample:[]});renderReport(${JSON.stringify(report)})`);
+  assert.equal(a.elements.get('results').hidden,false);
+});

@@ -18,6 +18,10 @@ from movielens_agent.storage.task_store import TaskStore
 from movielens_agent.storage.artifacts import file_sha256, verify_manifest
 from movielens_agent.tools.registry import get_tool
 from movielens_agent.core.deepseek_client import DEFAULT_MODEL, DeepSeekError, complete as deepseek_complete
+from movielens_agent.core.explanation import guard_explanation
+from movielens_agent.graph.service import GraphService
+from movielens_agent.graph.agent_tools import GRAPH_AGENT_TOOLS, GRAPH_TOOL_NAMES, dispatch as dispatch_graph_tool
+from movielens_agent.graph.http import handle_get as graph_http_get, handle_post as graph_http_post
 
 HERE = Path(__file__).resolve().parent
 ENGINE = os.environ.get("LAB2_ENGINE", "local")
@@ -27,6 +31,7 @@ LOCK = threading.Lock()
 TASK_STORE = TaskStore(DEFAULT_RUNS / "tasks.sqlite3")
 ANALYSIS_TASK_STORE = TaskStore(DEFAULT_RUNS / "analysis_tasks.sqlite3")
 RUN_SLOT = threading.BoundedSemaphore(1)
+GRAPH_SERVICE = GraphService(DEFAULT_RUNS, RUN_SLOT)
 ANALYSIS_TASK_ID = re.compile(r"[0-9a-f]{12}\Z")
 ANALYSIS_PUBLIC_FILES = frozenset({"coordinates.json", "profiles.json", "clusters.json",
                                    "manifest.json", "report.json"})
@@ -112,7 +117,14 @@ for _name, (_tool_id, _family) in ALGORITHM_TOOL_MAP.items():
         "description": f"独立调用 {_tool_id} 已训练算法；只能返回已保存的真实分析结果。",
         "parameters": {"type": "object", "properties": _properties, "required": _required}}})
 
-AGENT_SYSTEM = """你是与用户一起工作的 MovieLens 分析助手。理解自然语言目标，自己拆解任务、选择工具，并解释实际结果。
+ANALYSIS_TOOLS.extend(GRAPH_AGENT_TOOLS)
+
+AGENT_SYSTEM = """你是与用户一起工作的 MovieLens 三轮数据治理与分析助手。理解自然语言目标，自己拆解任务、选择工具，并解释实际结果。
+迭代三先build_knowledge_graph并校验，再推荐、电影社区、链接分析；缺少前置产物或版本不匹配时不得生成结果。图谱和三类任务必须匹配当前清洗、迭代二来源和训练截止。
+推荐未指定算法时用recommend_movies对照内容推荐与Item-Item；电影图挖掘未指定算法时用discover_movie_communities对照KMeans与Ward；链接分析未指定算法时用analyze_movie_links对照PageRank与主题PageRank。
+每个图算法也有独立工具。用户群体和电影社区是不同对象，不要用迭代二的用户聚类工具回答电影社区问题。
+推荐排除条件必须传给工具；推荐分数不是高分概率。节点重要性不是电影质量或用户喜好；全局PageRank不因用户种子而个性化，种子只作用于主题PageRank。
+图谱查询无需UserID；推荐需要UserID，社区可指定电影、社区或子图，链接分析的主题/用户/电影种子三者选一。缺主题时可用已登记默认主题并说明。
 普通问候、方法讨论和补充信息可以直接自然回答；不要要求用户按照固定模板说话或先填配置表。
 问候时简短介绍即可，不必罗列任务编号。读取已有数据和结果不需要征求许可，用户提出问题后直接查询。
 面对含糊的目标，先 inspect_workspace 了解现有数据和任务，再提出可执行的下一步；只追问完成该目标必需的信息。
@@ -121,6 +133,7 @@ AGENT_SYSTEM = """你是与用户一起工作的 MovieLens 分析助手。理解
 用户要求理解、评价、比较现有结果时，先读取对应报告或算法工具，不要重新训练；调用后从业务含义解释，而不是复读 JSON。
 工具可连续调用：先发现任务，再读取报告，再查询用户；工具返回 unavailable 等状态后可换工具补充上下文或说明限制。
 具体预测、群体、坐标、指标、版本和任务状态必须来自本轮工具证据。不要把对话历史中的数字当作已验证证据。
+不同参数配置的指标不能混用。电影社区的跨算法ARI必须来自本次查询的comparison_metrics，不能取默认图谱报告中另一社区数的ARI。
 不能把历史不足说成没有偏好，不能把弱聚类说成稳定用户类型，不能把预测说成真实评分。
 没有置信区间或显著性检验时，不要称差异显著或处于噪声范围；两个模型一致不等于概率已校准，也不证明单例预测更可靠。
 解释 ARI 时必须说清比较对象；同一算法降维前后的标签一致性，不能当成两种聚类算法之间的一致性。描述群体偏好不等于证明群体稳定或适合运营。
@@ -537,7 +550,11 @@ def _configuration_mismatch(analysis_task_id, arguments):
 
 
 def _tool_dispatch(name, arguments, source_task_id, analysis_task_id,
-                   governance_config=None, selected_user_ids=None, selected_analysis_config=None):
+                   governance_config=None, selected_user_ids=None, selected_analysis_config=None,
+                   graph_task_id=None):
+    if name in GRAPH_TOOL_NAMES:
+        return dispatch_graph_tool(GRAPH_SERVICE, name, arguments, source_task_id,
+                                   analysis_task_id or latest_analysis_task(source_task_id), graph_task_id)
     if name == "inspect_workspace":
         sources = available_source_tasks(limit=10)
         ids = [analysis_task_id, latest_analysis_task()]
@@ -547,7 +564,8 @@ def _tool_dispatch(name, arguments, source_task_id, analysis_task_id,
                 "selected_source_task_id": source_task_id,
                 "selected_analysis_task_id": analysis_task_id,
                 "sources": sources, "analysis_tasks": [task for task in tasks if task],
-                "capabilities": ["数据清洗与质量评估", "用户电影高分预测", "用户画像与分群", "降维对照", "已有结果解释"],
+                "graph_tasks": GRAPH_SERVICE.tasks(source_task_id, analysis_task_id, 5),
+                "capabilities": ["数据清洗与质量评估", "用户电影高分预测", "用户画像与分群", "降维对照", "知识图谱构建与节点来源", "电影推荐", "电影社区", "链接分析", "已有结果解释"],
                 "input_tables": ["users.dat", "movies.dat", "ratings.dat"]}
     if name == "get_governance_status":
         target = arguments.get("source_task_id") or source_task_id or latest_task()
@@ -716,7 +734,7 @@ def _compact_tool_evidence(value, depth=0):
 
 def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=None,
                    governance_config=None, selected_user_ids=None, selected_analysis_config=None,
-                   on_event=None):
+                   on_event=None, graph_task_id=None):
     """Let the model converse, discover evidence, and execute a bounded tool loop."""
     message = str(message).strip()
     if not message:
@@ -741,7 +759,9 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
     if not selected_source_id and selected_analysis_id:
         selected_source_id = (analysis_status(selected_analysis_id) or {}).get("source_task_id")
     selected_source_id = selected_source_id or latest_source_task()
+    selected_graph_id = graph_task_id or GRAPH_SERVICE.latest(selected_source_id, selected_analysis_id)
     context = {"source_task_id": selected_source_id, "analysis_task_id": selected_analysis_id,
+               "graph_task_id": selected_graph_id,
                "selected_user_ids": selected_user_ids,
                "selected_analysis_configuration": selected_analysis_config,
                "selected_governance_configuration": governance_config or {}}
@@ -751,12 +771,14 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
     messages.extend(_safe_history(history))
     messages.append({"role": "user", "content": message})
     events, results = [], []
-    started_task = started_source = model_id = None
+    started_task = started_source = started_graph = model_id = None
     allowed = {item["function"]["name"] for item in ANALYSIS_TOOLS}
 
     def response(reply, status="complete", error=None):
+        reply, review = guard_explanation(reply, results)
         result = {"reply": reply, "status": status, "model": model_id,
                   "tool_events": events, "results": results,
+                  "explanation_review": review,
                   "evidence_status": "tool_verified" if results else "general_explanation"}
         if results:
             result["result"] = results[-1]["result"]
@@ -764,8 +786,15 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
                 result["analysis_task_id"] = selected_analysis_id
         if started_task:
             result["analysis_task_id"] = started_task
+            result["reset_graph"] = True
+        if selected_graph_id and any(item['tool'] in GRAPH_TOOL_NAMES for item in results):
+            result['graph_task_id'] = selected_graph_id
+        if started_graph:
+            result['graph_task_id'] = started_graph
         if started_source:
             result["task_id"] = started_source
+            result["source_task_id"] = started_source
+            result["reset_analysis"] = not bool(started_task)
         if error:
             result["error"] = error
         return result
@@ -776,7 +805,8 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
             emit("response_start")
             if on_event:
                 completion = deepseek_complete(messages, ANALYSIS_TOOLS,
-                    on_delta=lambda text: emit("delta", text=text))
+                    on_delta=lambda text: None if any(item['result'].get('task') == 'community'
+                        for item in results) else emit("delta", text=text))
             else:
                 completion = deepseek_complete(messages, ANALYSIS_TOOLS)
             model_id = completion["model"]
@@ -792,9 +822,9 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
                                     "failed", "incomplete_model_response")
                 unavailable = [item["result"] for item in results if item["result"].get("status") in
                                {"unavailable", "unknown_id", "insufficient_history", "known_training_pair",
-                                "invalid_request", "failed"}]
+                                "invalid_request", "failed", "empty_projection", "no_valid_connections", "unknown_community", "candidate_shortage"}]
                 # Preserve partial success, and let the model explain any unavailable result.
-                status = "queued" if started_task or started_source else (
+                status = "queued" if started_task or started_source or started_graph else (
                     "unavailable" if results and len(unavailable) == len(results) else "complete")
                 return response(answer.strip(), status)
             if len(calls) > 4 or len(events) + len(calls) > 12:
@@ -822,9 +852,12 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
                     elif name == "start_governance" and started_source:
                         result = {"status": "queued", "task_id": started_source,
                                   "reason": "本轮已启动清洗，请等待该任务。"}
+                    elif name == 'build_knowledge_graph' and started_graph:
+                        result = {'status': 'queued', 'graph_task_id': started_graph,
+                                  'reason': '本轮已启动图谱任务，请等待该任务。'}
                     else:
                         result = _tool_dispatch(name, arguments, selected_source_id, selected_analysis_id,
-                                                governance_config, selected_user_ids, selected_analysis_config)
+                                                governance_config, selected_user_ids, selected_analysis_config, selected_graph_id)
                 except (ValueError, TypeError, KeyError, FileNotFoundError, ImportError, RuntimeError) as exc:
                     result = {"status": "unavailable", "reason": str(exc).splitlines()[0]}
                 event = {"tool": name, "arguments": arguments if isinstance(arguments, dict) else {},
@@ -835,8 +868,13 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
                 emit("tool_result", **event)
                 if name == "start_analysis" and result.get("analysis_task_id"):
                     started_task = selected_analysis_id = result["analysis_task_id"]
+                    selected_graph_id = None
                 if name == "start_governance" and result.get("task_id"):
-                    started_source = result["task_id"]
+                    started_source = selected_source_id = result["task_id"]
+                    selected_analysis_id = None
+                    selected_graph_id = None
+                if name == 'build_knowledge_graph' and result.get('graph_task_id'):
+                    started_graph = selected_graph_id = result['graph_task_id']
                 serialized = json.dumps(result, ensure_ascii=False, default=str)
                 if len(serialized) > 24000:
                     serialized = json.dumps(_compact_tool_evidence(result), ensure_ascii=False, default=str)
@@ -844,15 +882,17 @@ def agent_chat_llm(message, source_task_id=None, analysis_task_id=None, history=
                     serialized = json.dumps({"status": result.get("status"), "task": result.get("task"),
                         "notice": "完整结果已返回网页；请使用更具体的工具查询，不能概括未提供的指标。"}, ensure_ascii=False)
                 messages.append({"role": "tool", "tool_call_id": call["id"], "content": serialized})
-            if started_task or started_source:
+            if started_task or started_source or started_graph:
                 messages.append({"role": "system", "content":
-                    "耗时任务已提交。现在向用户说明目标、实际配置与进度；不要反复查询，也不要启动重复任务。"})
+                    "耗时任务已提交。现在向用户说明目标、实际配置与进度；不要反复查询，也不要启动重复任务。"
+                    + ("已切换至新清洗任务 " + started_source +
+                       "；旧分析绑定已解除，后续不得回退旧来源。" if started_source else "")})
         return response("已达到本轮工具调用步数上限，实际结果已保留；可以继续追问。",
                         "failed", "tool_budget_exceeded")
     except DeepSeekError as exc:
         if results:
             return response(f"工具已返回实际结果，但 DeepSeek 暂时无法生成解释：{exc}",
-                            "queued" if started_task or started_source else "unavailable", exc.code)
+                            "queued" if started_task or started_source or started_graph else "unavailable", exc.code)
         return response(str(exc), "unavailable", exc.code)
     except (ValueError, TypeError, KeyError) as exc:
         return response(f"工具调用失败：{exc}", "failed", "tool_call_invalid")
@@ -869,9 +909,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if graph_http_get(self, path, GRAPH_SERVICE):
+            return
         if path == "/api/config":
             sources = available_source_tasks(limit=1)
-            latest_analysis_id = latest_analysis_task()
+            latest_analysis_id = latest_analysis_task(sources[0]['task_id']) if sources else None
             latest_analysis = analysis_status(latest_analysis_id) if latest_analysis_id else None
             self.send_json({"defaults": REGISTRY["defaults"],
                             "data_versions": list(REGISTRY["data_versions"]),
@@ -880,6 +922,8 @@ class Handler(BaseHTTPRequestHandler):
                             "latest_source_task_id": sources[0]["task_id"] if sources else None,
                             "latest_analysis_task_id": latest_analysis_id,
                             "latest_analysis_source_task_id": (latest_analysis or {}).get("source_task_id"),
+                            "latest_graph_task_id": GRAPH_SERVICE.latest(
+                                sources[0]['task_id'] if sources else None, latest_analysis_id) if latest_analysis_id else None,
                             "agent": {"provider": "deepseek",
                                       "model": os.environ.get("DEEPSEEK_MODEL", DEFAULT_MODEL),
                                       "configured": bool(os.environ.get("DEEPSEEK_API_KEY", "").strip())}})
@@ -894,6 +938,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if path in {'/graph-ui.js', '/graph-ui.css'}:
+            body = (HERE / path[1:]).read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/javascript; charset=utf-8' if path.endswith('.js') else 'text/css; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers(); self.wfile.write(body)
             return
         pieces = path.strip("/").split("/")
         if len(pieces) == 4 and pieces[:3] == ["api", "analysis", "tasks"]:
@@ -1007,7 +1058,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path not in {"/api/chat", "/api/agent/chat", "/api/agent/stream", "/api/analysis/tasks"}:
+        if path not in {"/api/chat", "/api/agent/chat", "/api/agent/stream", "/api/analysis/tasks"} and not path.startswith('/api/graph/'):
             self.send_json({"error": "not found"}, 404)
             return
         try:
@@ -1017,7 +1068,9 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not isinstance(body, dict):
                 raise ValueError("JSON body must be an object")
-            if path == "/api/chat":
+            if path.startswith('/api/graph/'):
+                graph_http_post(self, path, body, GRAPH_SERVICE, latest_analysis_task)
+            elif path == "/api/chat":
                 config = {key: body.get(key) for key in
                           ("data_version", "rule_version", "score_config_version")}
                 self.send_json(agent_chat(str(body.get("message", "")), body.get("task_id"), config))
@@ -1040,7 +1093,8 @@ class Handler(BaseHTTPRequestHandler):
                                               body.get("analysis_task_id"), body.get("history"),
                                               governance_config, body.get("user_ids"),
                                               body.get("analysis_config"),
-                                              on_event=emit if stream else None)
+                                              on_event=emit if stream else None,
+                                              graph_task_id=body.get('graph_task_id'))
                 if stream:
                     emit({"type": "answer", **result})
                 else:

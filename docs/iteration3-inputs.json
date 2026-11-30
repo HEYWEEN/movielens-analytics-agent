@@ -1,0 +1,40 @@
+{
+  "inputs": [
+    {
+      "path": "Lab2026/Lab2/迭代三_推荐图挖掘链接分析与知识图谱Agent.md",
+      "bytes": 7276,
+      "sha256": "ed0c535257dddef9f77c3df793e283ca8f8780012f301950e1044cd650144747"
+    },
+    {
+      "path": "Lab2026/Lab2/迭代三demo.mp4",
+      "bytes": 9622485,
+      "sha256": "4e9bf416ad9faad755a64706a73e2e4cb4481ce5fecd3f7851025b911cb61a8a"
+    },
+    {
+      "path": "Slides2026/Pre-class reading/Class13 Link Prediction/Community detection in graphs.pdf",
+      "bytes": 14463723,
+      "sha256": "316f27b7eadcdfd9c5e6222612794b49c01eb7851dcc1a6f4ede25f3fa843172"
+    },
+    {
+      "path": "Slides2026/Pre-class reading/Class13 Link Prediction/PAGERANK BEYOND THE WEB.pdf",
+      "bytes": 1371454,
+      "sha256": "a93501d8c138f2ee93a79a28340b29e855d841ed5a031a3d73c5804608d53257"
+    },
+    {
+      "path": "Slides2026/Pre-class reading/Class14 Recommender Systems/KGAT Knowledge Graph Attention Network for recommendation.pdf",
+      "bytes": 1424893,
+      "sha256": "34819c64f2784e7ce533c02ac08d9bde676d42943c285f987777332a02c0e1c3"
+    }
+  ],
+  "dependencies": {
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "networkx": "3.7",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.7.0"
+  },
+  "python": "3.14.6 (main, Jun 10 2026, 10:03:53) [Clang 21.0.0 (clang-2100.0.123.102)]",
+  "video_review": "97.22s; interval contact sheet, full-resolution feature views, 90s link-analysis frame, and local 1fps OCR (94 distinct text records); OCR is a locator, critical claims checked against frames",
+  "implementation_scope": "the supplied written requirements and demonstrated feature types; demo scores are not used as results"
+}

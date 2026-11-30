@@ -48,8 +48,20 @@ def publish_manifest(output_dir, report):
 def verify_manifest(output_dir):
     output_dir = Path(output_dir)
     manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
+    required = {"users_clean.dat", "movies_clean.dat", "ratings_clean.dat", "report.json"}
+    allowed = required | {"quarantine.jsonl", "unresolved_conflicts.jsonl", "before_report.json", "after_report.json"}
+    names = [item.get("name") for item in manifest.get("artifacts", [])]
+    if (manifest.get("tool_id") != "governance.clean_and_assess" or
+            len(names) != len(set(names)) or not required.issubset(names) or
+            not set(names).issubset(allowed)):
+        raise ValueError("迭代一清单的工具标识或文件列表无效、不完整。")
     for item in manifest["artifacts"]:
         path = output_dir / item["name"]
         if not path.is_file() or path.stat().st_size != item["bytes"] or file_sha256(path) != item["sha256"]:
             raise ValueError(f"Artifact verification failed: {item['name']}")
+    report = json.loads((output_dir / "report.json").read_text(encoding="utf-8"))
+    if report.get("unresolved_ties", {}).get("total_retained", 0) and "unresolved_conflicts.jsonl" not in names:
+        raise ValueError("迭代一清单缺少未核验冲突标记。")
+    if report.get("phase_jobs") and not {"before_report.json", "after_report.json"}.issubset(names):
+        raise ValueError("迭代一清单缺少独立 Hadoop 评分报告。")
     return manifest

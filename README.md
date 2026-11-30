@@ -1,6 +1,6 @@
 # MovieLens Analytics Agent
 
-以 MovieLens 1M 为基础，逐轮建设可追溯的数据治理与分析 Agent。当前已实现**迭代一数据治理**和**迭代二分类、聚类、降维**：先校验和清洗课程数据，再用清洗数据训练六个独立算法工具，在网页中发起分析、查看真实报告、二维坐标和证据，并通过 DeepSeek 围绕已发布结果对话。第三轮知识图谱尚未实现。
+以 MovieLens 1M 为基础，逐轮建设可追溯的数据治理与分析 Agent。当前已实现**迭代一数据治理**和**迭代二分类、聚类、降维**：先校验和清洗课程数据，再用清洗数据训练六个独立算法工具，在网页中发起分析、查看真实报告、二维坐标和证据，并通过 DeepSeek 围绕已发布结果对话。迭代三已加入训练期知识图谱、内容推荐 / Item-Item、电影图 KMeans / Ward 社区和 PageRank / 主题 PageRank；构建、版本校验、独立工具、结果证据与页面查询均有实现，详见 [迭代三实验记录](docs/iteration3-experiment.md)。
 
 迭代二对话使用 DeepSeek tool calling：用户直接输入自然语言，模型根据目标发现已有任务、连续调用已登记工具，再解释实际结果。普通问候、方法讨论和澄清问题可以直接对话，查询整体报告不要求填写用户 ID。实际预测、指标和版本来自分析产物；未配置密钥、缺少模型或版本校验失败时会明确返回不可用。迭代一原有的 `/api/chat` 规则入口仍可单独使用。`pipeline.py` 是清洗和五维评分规则的唯一实现；本地模式与 Hadoop 模式调用同一套规则。Hadoop 模式使用三个独立作业，当前为单机 Hadoop / 单 reducer，尚未验证多节点扩展。
 
@@ -121,13 +121,13 @@ movielens-analytics-agent/
 └── runs/                        # 运行时生成，不提交：任务 SQLite 与各任务产物
 ```
 
-课程输入位于仓库内的 `ml-1m/`，但被 `.gitignore` 排除，不会提交到 Git。`runs/` 和数据集由 `.gitignore` 排除；同级 `../.runtime/` 位于仓库之外。迭代二六个工具已实现；第三轮工具尚未实现。
+课程输入位于仓库内的 `ml-1m/`，但被 `.gitignore` 排除，不会提交到 Git。`runs/` 和数据集由 `.gitignore` 排除；同级 `../.runtime/` 位于仓库之外。迭代二六个工具及迭代三六个图算法工具均已实现，迭代三必须先通过图谱和前置版本校验。
 
 ## 任务与产物
 
 迭代一原有 `POST /api/chat` 发起任务或追问；`GET /api/tasks/<id>` 查询状态；`/report`、`/sample?table=ratings`、`/unresolved`、`/manifest` 分别获取报告、样例、未核验冲突及产物清单。迭代二使用 `POST /api/agent/chat` 对话；网页使用 `POST /api/agent/stream`，以 NDJSON 实时接收阶段、工具事件、模型文本增量与最终回答。模型端使用 DeepSeek SSE 流，网页边接收边显示，回复完成后按消息保存文本、工具记录和结果卡片；历史卡片随会话恢复，各自保留页签状态。工作记录可按需展开。中断时保留已接收文字并提示未完成。`GET /api/source-tasks` 选择已验证来源，`POST /api/analysis/tasks` 发起训练，`GET /api/analysis/tasks/<id>` 读取进度；其 `/report` 与 `/artifacts/<name>` 提供已核验结果与公开产物。清单校验失败时拒绝读取。
 
-任务状态和阶段事件分别写在 `runs/tasks.sqlite3` 与 `runs/analysis_tasks.sqlite3`。服务重启时，未完成的 `queued/running` 任务标记为失败，避免继续显示为运行中；用户可重新提交。当前一次只执行一个耗时任务，其他请求等待执行。SQLite 只保存任务元数据，数据文件仍位于 `runs/<task_id>/` 或 `runs/iteration2/<analysis_task_id>/`。
+任务状态和阶段事件分别写在 `runs/tasks.sqlite3`、`runs/analysis_tasks.sqlite3` 与 `runs/graph_tasks.sqlite3`。服务重启时，未完成的 `queued/running` 任务标记为失败，避免继续显示为运行中；用户可重新提交。单服务进程一次只执行一个耗时任务，其他请求等待执行。数据文件按轮保存在 `runs/<task_id>/`、`runs/iteration2/<analysis_task_id>/` 和 `runs/iteration3/<graph_task_id>/`；第三轮另以 SQLite 保存图谱实体、关系及来源。
 
 每次成功运行输出 `users_clean.dat`、`movies_clean.dat`、`ratings_clean.dat`、`report.json`、`manifest.json`；存在异常时还会输出 `quarantine.jsonl` 与 `unresolved_conflicts.jsonl`。`clean_data_version` 由三个清洗文件的实际内容摘要组成，`manifest.json` 记录输入版本、规则版本、评分配置、`T1/T2`、执行引擎和各产物 SHA-256。后续迭代接入数据前必须校验清单，且同时读取未核验冲突标记。
 
@@ -141,4 +141,19 @@ movielens-analytics-agent/
 
 2026-09-26 已使用更新后的架构、课程输入和一键启动入口完成三阶段全量 Hadoop Streaming 实验。任务 ID 为 `e95ea259cb07`，清洗数据版本为 `8891cc6d797569c0`；原始用户、电影、评分行数分别为 6,946、4,465、1,150,241，清洗后为 6,040、3,883、1,000,209。五维分数从 `91.211 / 99.232 / 95.690 / 2.066 / 97.503` 变为 `99.968 / 100 / 100 / 2.168 / 100`。`T1=2000-12-02T14:52:18Z`，`T2=2000-12-29T23:43:34Z`。本机的 `runs/e95ea259cb07/` 已通过 `verify_iteration1.py` 核验；本地验证模式与 Hadoop 模式的三个清洗文件 SHA-256 完全一致。实验配置、处置统计和评价局限见 [迭代一实验记录](docs/iteration1-experiment.md)。
 
-与官方基准相比，评分记录一致，用户 126 条、电影 48 条内容不同；这些 ID 均在 322 条未核验集合内，见 [基准对照说明](官方基准对照核查.md)。未按官方答案回填。迭代二继承这份清洗输入及其未核验标记，不宣称重新核实了原始事实。目前尚未实现第三轮图谱和多节点 Hadoop 扩展；聚类与降维选型尚待对应课程 PPT 核对。
+与官方基准相比，评分记录一致，用户 126 条、电影 48 条内容不同；这些 ID 均在 322 条未核验集合内，见 [基准对照说明](官方基准对照核查.md)。未按官方答案回填。迭代二继承这份清洗输入及其未核验标记，不宣称重新核实了原始事实。迭代三实现与验证记录见 [第三轮实验](docs/iteration3-experiment.md)；目前尚未验证多节点 Hadoop 扩展；聚类与降维选型尚待对应课程 PPT 核对。
+
+## 迭代三：知识图谱与图任务
+
+完成同一来源的迭代一清洗和迭代二分析后，可在“工作记录”中构建图谱，或直接输入“基于当前结果构建并校验知识图谱”。校验通过后，使用自然语言或页面表单查询推荐、电影社区和节点重要性；每类支持双算法对照与单算法调用。图谱未完成、产物失效或版本不匹配时明确拒绝执行。
+
+例如：“为635号用户推荐10部电影，排除恐怖片”；“比较1号电影在KMeans和Ward电影社区中的归属”；“对比全局PageRank和科幻主题PageRank”。图谱节点可点击核验来源；结果可下载为已登记 JSON，图形可导出 SVG。未知ID和历史不足不会返回占位结果。
+
+三轮来源自动衔接，重新清洗会解除旧分析和图谱绑定。清洗明细与样例始终有可展开入口，历史消息各自保留结果。密钥只在服务端使用；无密钥仍可使用图谱和算法表单。
+
+~~~bash
+.venv/bin/python graph_pipeline.py --analysis runs/iteration2/<analysis_id> --output runs/iteration3/<new_id>
+.venv/bin/python verify_iteration3.py runs/iteration3/<graph_id>
+~~~
+
+新增源码位于 movielens_agent/graph/，入口为 graph_pipeline.py、verify_iteration3.py，前端为 graph-ui.js / graph-ui.css。运行产物在忽略目录 runs/iteration3/，测试证据在 runs/iteration3-evidence/，不随 Git 自动同步。逐项要求见 [验收清单](docs/iteration3-requirements.md)，结果、口径和限制见 [实验记录](docs/iteration3-experiment.md)。
