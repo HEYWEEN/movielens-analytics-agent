@@ -1,0 +1,159 @@
+{
+  "status": "current_local_parameter_demonstration_verified",
+  "checked_at_utc": "2026-11-30T18:37:58.992288+00:00",
+  "delivery": "Uncommitted local working-tree changes. No commit or push performed.",
+  "current_head": "25f49ed6bd25355da03668111eea3504716ef64e",
+  "local_tracking_ref": "25f49ed6bd25355da03668111eea3504716ef64e",
+  "url": "http://127.0.0.1:8765/?view=presentation",
+  "source_task_id": "dbca92031417",
+  "analysis_task_id": "f514789cc1fd",
+  "graph_task_id": "3a8def13083c",
+  "graph_version": "b0747e97cf3f0490487a",
+  "defaults": {
+    "user_id": 4000,
+    "recommendation_count": 5,
+    "exclude_genres": [
+      "Horror"
+    ],
+    "movie_id": 1,
+    "communities": 8,
+    "topic": "Sci-Fi",
+    "alpha": 0.85
+  },
+  "checks": {
+    "python": 80,
+    "frontend": 9,
+    "live_presentation_browser": 24,
+    "ordinary_workbench_browser": 8,
+    "baseline_data_equivalence": 3,
+    "deepseek_requests": 6,
+    "independent_graph_verifier": {
+      "status": "verified",
+      "graph_version": "b0747e97cf3f0490487a",
+      "projection_version": "b5d565f807fdc80e0f78",
+      "verified_independent_tools": 6,
+      "verified_recommendation_paths": 18,
+      "entity_counts": {
+        "genre": 18,
+        "movie": 3662,
+        "user": 5400,
+        "user_group": 10
+      },
+      "relation_counts": {
+        "has_genre": 6142,
+        "member_of_user_group": 10602,
+        "rated": 800168
+      },
+      "heldout_exclusion": {
+        "validation": 100021,
+        "test": 100020
+      },
+      "pagerank_crosscheck": "both algorithms match independent NetworkX implementation",
+      "isolated_movies_unassigned": 367
+    }
+  },
+  "parameter_experiment": {
+    "requests": 32,
+    "registered_successful_results": 26,
+    "explicit_insufficient_history": 6,
+    "recommendation_states": {
+      "completed": 9,
+      "insufficient_history": 6
+    },
+    "community_counts": [
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "topics": [
+      "Action",
+      "Animation",
+      "Drama",
+      "Sci-Fi"
+    ],
+    "alphas": [
+      0.65,
+      0.85,
+      0.95
+    ]
+  },
+  "fixed_review_items": [
+    "absent community IDs rejected even in overview mode",
+    "Western subset explanation names actual 67-movie scope",
+    "experiment document uses the currently selected source lineage"
+  ],
+  "community_statistics": "Full-community internal edges, density and boundary edges; verified independently with NetworkX.",
+  "comparison_screenshot_dimensions": {
+    "before-recommendation.png": [
+      1440,
+      1000
+    ],
+    "after-recommendation.png": [
+      1440,
+      1000
+    ],
+    "before-communities.png": [
+      1440,
+      1000
+    ],
+    "after-communities.png": [
+      1440,
+      1000
+    ],
+    "before-links.png": [
+      1440,
+      1000
+    ],
+    "after-links.png": [
+      1440,
+      1000
+    ]
+  },
+  "source_sha256": {
+    "README.md": "0ffeea14770257f7b55382c09fabe3a9c916d7e169cd87cf211029275f746081",
+    "docs/architecture.md": "e3dc557f3c69f6ce725ff6959125d0ff4dcee7b4c19fc08e75ed81d8a79a5a46",
+    "docs/frontend-design.md": "fee1739d57c20ea46b6d72fe6052161d7aea2757227b307c23104f923260fdc0",
+    "docs/iteration3-experiment.md": "7296d912930f3ce25bc9cc4efa5951db873e53c27f97971c442b19e56845e56c",
+    "docs/iteration3-requirements.md": "988d66edb485dea4110d2fff9ba8d08479f8fb0bc2abdc5dfa41821d116692e6",
+    "docs/presentation-improvements.md": "535f0f9642cb8c7c2c212c03b25eca2cebd486126d0b5332d73def1ecf301977",
+    "graph-ui.js": "ea5017651ac924df220f324b049f51e82a3e4871e448f779466dacf381facdcd",
+    "graph-visuals.js": "bab8abd0f3240579b84eaf7beed7239f536b3f555800cfb273573a6e96872123",
+    "index.html": "f851e8b92e568094cf07a6f897ae285430d3811c4bea9757bdcdb2366093a230",
+    "movielens_agent/core/explanation.py": "5bccb7951a7a0aa21ac682d8312790d13dd78e634db726bee2a30d3361c27351",
+    "movielens_agent/graph/agent_tools.py": "b0bc7cc6a853aac1277742748bde448adf70e1d7b65f8ffcd17dd07f8570b1d1",
+    "movielens_agent/graph/queries.py": "92de2771a35c20250c0a6e88939fe08627b4b422217b4f2bd94d5c5f6b253717",
+    "movielens_agent/graph/service.py": "cba6f191cf7f053a48cbf0cf4a073f4940e89dd2664c61385b40ca545ceddf3c",
+    "presentation.css": "8fe3fa7ced7686c1a838faa05cbe3082ca0eff7ce629ec640cbaabef56154d33",
+    "presentation.js": "8d41624a5108de2d2677eda0a109cd468f2338250aba29b043b1a3cd3137ae19",
+    "scripts/presentation-browser.cjs": "adf0a56482dedc1f103bf10aa38a03cbafde8893911608d385677177a6b80181",
+    "scripts/presentation-compare.cjs": "3a6fd3b87dbc87898cc454cf8b0e726420ee79428ea00e82f1480dce8c5ae9eb",
+    "scripts/presentation-parameter-summary.py": "514889e8dafece0250ff3c9e1103de0f7f0e5da1c7483fff88909fb27440d1ad",
+    "scripts/presentation-parameters.py": "b933956097d508d91d128879bae587256e0dd13fb8cafd3a5f1f0783c932a546",
+    "scripts/presentation-summary.py": "3e931d91d463723cb4b309fc4db44369da5b78e05596e6c50051f103f0362bef",
+    "scripts/workbench-browser.cjs": "3c670059974902e714450d0787547e0510cb42cd8aa082eca9d16e1d3a2fb8f6",
+    "server.py": "f5e16ee5480652e85679b5247111e57b5a935bdef85c6e53a8de398907ee27e1",
+    "test_agent_api.py": "0a8eca0dd95403a9ca923070c62212d53463dadf4017435f8324080d79a45691",
+    "test_explanation.py": "f03714a72c2330f5dd0c4ee0c91100de77ea26e284be04cd4b6f872bfc677c05",
+    "test_graph_pipeline.py": "58a885983f8b9acab7ef40a2ec0bbb9938d82887a2e66477d2f4823722b555c7",
+    "test_graph_service.py": "b5ed3a32b1afe72d607fac637b5d4f3869ee9f45792896dcfa155618591a4d4c"
+  },
+  "evidence_sha256": {
+    "runs/iteration3-parameter-demo/experiments.json": "9b73e397ff79ca66b5347e8349b141988a603d3728044177573b74000b6fcbf2",
+    "runs/iteration3-parameter-demo/live/summary.json": "9f050a1561b5cf03919ea48eda3949e893a7178ca3309bf813ca01378c668ead",
+    "runs/iteration3-parameter-demo/workbench/summary.json": "5e60dcb031ac11dd7eb59fa132ca0ceee2b42bb3744ecddb0a1aca26e90bf234",
+    "runs/iteration3-parameter-demo/baseline-comparison/summary.json": "0f892ba809774cf5a437c974ef0462b55ff0547a4df8caaf2a9643309a24a2cb",
+    "runs/iteration3-parameter-demo/independent-verification.json": "35be0fafcb9a69b036e222df1413e838db7f8a52a969098e071425ecf6c5b256",
+    "runs/iteration3-parameter-demo/backend-tests.log": "2b6f01e2d6a5e984273ea7c21c851fbaaa05f3dbce90deeeb152d601cfead4ce",
+    "runs/iteration3-parameter-demo/frontend-tests.log": "37e536bfc7e4da81687daeabc280373a1184f5b54a2e5e7d05214e751bb9d663"
+  },
+  "secret_like_findings": 0,
+  "limits": [
+    "Automated and agent-operated checks do not establish human preference or TA acceptance.",
+    "Parameter sensitivity is not an optimality or stability proof; offline test metrics were not tuned.",
+    "Static metadata have no effective dates and some source conflicts remain unverified.",
+    "The selected six algorithms are explicitly listed in the teacher assignment; relevant lecture PPTs were unavailable for an extra cross-check.",
+    "Other free-form model replies have limited known-error checks."
+  ]
+}

@@ -13,6 +13,26 @@ from movielens_agent.core import deepseek_client
 
 
 class DeepSeekAgentTests(unittest.TestCase):
+    def test_compact_rankings_keep_reference_checked_names_without_overwriting_original(self):
+        value={'display_metadata':{'version':'reference-v'},'results':[{'ranking':[
+            {'rank':2,'movie_id':296,'title':'Original conflict','display_title':'Reference title',
+             'score':.1,'metadata_resolution':{'version':'reference-v'}}]}]}
+        compact=server._compact_tool_evidence(value)
+        row=compact['results'][0]['ranking'][0]
+        self.assertEqual(row['title'],'Original conflict')
+        self.assertEqual(row['display_title'],'Reference title')
+        self.assertEqual(row['name_reference_version'],'reference-v')
+
+    def test_compact_rankings_preserve_every_displayed_rank_for_followups(self):
+        value = {'query_id': 'a'*24, 'results': [{'algorithm': 'content',
+            'ranked_movies': [{'rank': i, 'movie_id': i, 'title': 'Film '+str(i), 'score': i/100,
+                               'evidence': [{'nodes': ['user:1','movie:2','genre:Drama','movie:'+str(i)]}]}
+                              for i in range(1, 21)]}]}
+        compact = server._compact_tool_evidence(value)
+        self.assertEqual([row['rank'] for row in compact['results'][0]['ranked_movies']], list(range(1,21)))
+        self.assertEqual(compact['results'][0]['ranked_movies'][6]['title'], 'Film 7')
+        self.assertEqual(compact['query_id'], value['query_id'])
+
     def test_new_governance_replaces_source_and_detaches_old_analysis_in_same_turn(self):
         def call(name):
             return {'message': {'role': 'assistant', 'content': None, 'tool_calls': [{

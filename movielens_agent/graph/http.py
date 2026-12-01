@@ -24,10 +24,30 @@ def handle_get(handler, path, service):
                 handler.send_json(task)
             elif len(pieces) == 5 and pieces[4] == 'report':
                 handler.send_json(service.report(task_id))
+            elif len(pieces) == 5 and pieces[4] in ('browse','entities'):
+                parameters=parse_qs(urlparse(handler.path).query,keep_blank_values=True)
+                value=lambda name,default=None:parameters.get(name,[default])[0]
+                context={'source_task_id':value('source_task_id'),'analysis_task_id':value('analysis_task_id')}
+                if pieces[4]=='browse':
+                    relations=value('relations')
+                    unresolved=value('include_unresolved','false')
+                    if unresolved not in ('true','false'):raise ValueError('include_unresolved 仅支持 true 或 false。')
+                    handler.send_json(service.query('knowledge_graph',task_id,**context,view='browse',
+                        entity_id=value('entity_id') or None,node_limit=int(value('node_limit','65')),
+                        min_rating=int(value('min_rating','1')),hops=int(value('hops','2')),
+                        relation_types=None if relations is None else [kind for kind in relations.split(',') if kind],
+                        include_unresolved=unresolved=='true'))
+                else:
+                    handler.send_json(service.query('knowledge_graph',task_id,**context,view='search',
+                        search=value('q',''),entity_type=value('type') or None,search_limit=int(value('limit','12'))))
             elif len(pieces) == 5 and pieces[4] == 'node':
                 parameters = parse_qs(urlparse(handler.path).query)
                 entity_id = parameters.get('entity_id', [''])[0]
-                handler.send_json(service.query('knowledge_graph', task_id, entity_id=entity_id))
+                limit=int(parameters.get('limit',['45'])[0])
+                handler.send_json(service.query('knowledge_graph', task_id, entity_id=entity_id, limit=limit))
+            elif len(pieces) == 5 and pieces[4] == 'relation':
+                parameters=parse_qs(urlparse(handler.path).query)
+                handler.send_json(service.query('knowledge_graph',task_id,relation_id=parameters.get('relation_id',[''])[0]))
             elif len(pieces) == 6 and pieces[4] == 'queries':
                 handler.send_json(service.registered_query(task_id, pieces[5]))
             elif len(pieces) in (5, 6) and pieces[4] == 'artifacts':

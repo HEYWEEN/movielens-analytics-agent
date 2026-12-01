@@ -1,0 +1,232 @@
+{
+  "started_local_date": "2026-12-01",
+  "completed_local_date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "verdict": "Current core written requirements and demonstrated presentation capabilities are implemented and the listed representative flows pass. A recommendation prose overlap error discovered in this review was fixed and verified with live requests.",
+  "graph_task_id": "545e33e45594",
+  "graph_version": "b0747e97cf3f0490487a",
+  "projection_version": "9ffb43791c040d229305",
+  "regression": {
+    "python": 102,
+    "node": 37,
+    "failures": 0
+  },
+  "independent_tool_checks": {
+    "passed": true,
+    "single_tools": 6,
+    "failure_cases": 4,
+    "recommendation_paths": 60,
+    "path_relation_rows": 180,
+    "entity_counts": {
+      "genre": 18,
+      "movie": 3662,
+      "user": 5400,
+      "user_group": 10
+    },
+    "relation_counts": {
+      "has_genre": 6142,
+      "member_of_user_group": 10602,
+      "rated": 800168
+    },
+    "rating_edges_after_T1": 0,
+    "browse_nodes": 65,
+    "browse_relations": 486,
+    "checks": [
+      {
+        "task": "recommendation",
+        "algorithm": "content",
+        "status": "completed",
+        "query_id": "9a4f153c304aebc41bd81afd",
+        "passed": true
+      },
+      {
+        "task": "recommendation",
+        "algorithm": "item_item",
+        "status": "completed",
+        "query_id": "dee635ec352637f064d1bfbb",
+        "passed": true
+      },
+      {
+        "task": "community",
+        "algorithm": "kmeans",
+        "status": "completed",
+        "query_id": "43afdbef13f163ec1aabe173",
+        "passed": true
+      },
+      {
+        "task": "community",
+        "algorithm": "agglomerative",
+        "status": "completed",
+        "query_id": "1c7e3312df5f61ac3f105fa3",
+        "passed": true
+      },
+      {
+        "task": "link_analysis",
+        "algorithm": "pagerank",
+        "status": "completed",
+        "query_id": "50a7442dc69188bfacfd07ef",
+        "passed": true
+      },
+      {
+        "task": "link_analysis",
+        "algorithm": "topic_pagerank",
+        "status": "completed",
+        "query_id": "4de1336f80cdb5a363bbdd70",
+        "passed": true
+      },
+      {
+        "task": "recommendation",
+        "arguments": {
+          "user_id": 999999
+        },
+        "status": "unknown_id",
+        "reason": "用户不在已校验的清洗数据中。",
+        "passed": true
+      },
+      {
+        "task": "community",
+        "arguments": {
+          "movie_id": 999999
+        },
+        "status": "unknown_id",
+        "reason": "电影不存在于训练期图谱。",
+        "passed": true
+      },
+      {
+        "task": "link_analysis",
+        "arguments": {
+          "user_id": 635,
+          "movie_id": 260
+        },
+        "status": "unavailable",
+        "reason": "主题、用户种子和电影种子只能指定一种。",
+        "passed": true
+      },
+      {
+        "task": "recommendation",
+        "arguments": {
+          "user_id": 635,
+          "source_task_id": "wrong"
+        },
+        "status": "unavailable",
+        "reason": "所选图谱与当前清洗或分析来源不一致。",
+        "passed": true
+      }
+    ]
+  },
+  "live_agent_after_fix": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "community",
+        "status": "complete",
+        "tools": [
+          "get_graph_status",
+          "discover_movie_communities"
+        ],
+        "passed": true,
+        "seconds": 5.63,
+        "explanation_review": "tool_grounded_summary"
+      },
+      {
+        "case": "recommendation",
+        "status": "complete",
+        "tools": [
+          "get_graph_status",
+          "recommend_movies"
+        ],
+        "passed": true,
+        "seconds": 5.845,
+        "explanation_review": "tool_grounded_summary",
+        "actual_overlap": 2,
+        "overlap_text_correct": true,
+        "shared_titles": [
+          "Shawshank Redemption, The (1994)",
+          "American Beauty (1999)"
+        ]
+      },
+      {
+        "case": "link_analysis",
+        "status": "complete",
+        "tools": [
+          "get_graph_status",
+          "inspect_knowledge_graph",
+          "analyze_movie_links"
+        ],
+        "passed": true,
+        "seconds": 7.204,
+        "explanation_review": "tool_grounded_summary"
+      },
+      {
+        "case": "followup",
+        "status": "complete",
+        "tools": [
+          "read_graph_result"
+        ],
+        "passed": true,
+        "seconds": 3.143
+      }
+    ]
+  },
+  "initial_live_model_semantic_error": {
+    "issue": "The original natural-language recommendation answer reported 3 common films; the actual MovieID intersection is 2.",
+    "response_file": "agent-recommendation.json",
+    "fixed": true,
+    "after_fix": "agent-after-summary.json"
+  },
+  "browser": {
+    "current_graph": {
+      "nodes": 65,
+      "relations": 486,
+      "selected_entity": "user:635"
+    },
+    "sessions": 2,
+    "iteration3_messages": 18,
+    "iteration3_cards": 9,
+    "community_graph_nodes": [
+      40,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "community_graph_edges": [
+      387,
+      113,
+      126,
+      96,
+      120,
+      125
+    ],
+    "recommendation_list_lengths": [
+      10,
+      10,
+      10,
+      10
+    ],
+    "link_list_lengths": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "parameter_sections": 16
+  },
+  "original_published_files_unchanged": 81,
+  "new_registered_query_records": 6,
+  "production_models_retrained": false,
+  "parameters_reselected": false,
+  "original_scores_changed": false,
+  "backend_running": true,
+  "agent_configured": true,
+  "remaining_boundaries": [
+    "Metadata comes from static course snapshots, so historical validity at T1 cannot be fully established; conflicts and unverified user attributes remain marked.",
+    "Recommendation/content, Ward behavior lift and PageRank retain the documented baseline weaknesses; no score threshold is specified in the issued requirements.",
+    "The video user344 is absent from this training graph; equivalent features are demonstrated with existing users635/639 and movie260.",
+    "These are representative functional and semantic checks, not a guarantee for arbitrary free-form model answers or a teacher acceptance result."
+  ],
+  "raw_evidence_directory": "runs/strict-review-20261201/"
+}

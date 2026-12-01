@@ -1,0 +1,196 @@
+{
+  "status": "local_presentation_validation_passed",
+  "checked_at_utc": "2026-11-30T17:55:00.111431+00:00",
+  "base_commit": "25f49ed6bd25355da03668111eea3504716ef64e",
+  "current_head": "25f49ed6bd25355da03668111eea3504716ef64e",
+  "local_tracking_ref": "25f49ed6bd25355da03668111eea3504716ef64e",
+  "delivery": "Local working-tree changes only. No commit or push performed for this optimization.",
+  "url": "http://127.0.0.1:8765/?view=presentation",
+  "graph_task_id": "3a8def13083c",
+  "graph_version": "b0747e97cf3f0490487a",
+  "tests": {
+    "python": 77,
+    "frontend": 9,
+    "live_presentation_browser": 17,
+    "normal_chat_browser": 8,
+    "data_equivalence_comparisons": 3,
+    "composite_live_request": "passed",
+    "independent_graph_verifier": {
+      "status": "verified",
+      "graph_version": "b0747e97cf3f0490487a",
+      "projection_version": "b5d565f807fdc80e0f78",
+      "verified_independent_tools": 6,
+      "verified_recommendation_paths": 18,
+      "entity_counts": {
+        "genre": 18,
+        "movie": 3662,
+        "user": 5400,
+        "user_group": 10
+      },
+      "relation_counts": {
+        "has_genre": 6142,
+        "member_of_user_group": 10602,
+        "rated": 800168
+      },
+      "heldout_exclusion": {
+        "validation": 100021,
+        "test": 100020
+      },
+      "pagerank_crosscheck": "both algorithms match independent NetworkX implementation",
+      "isolated_movies_unassigned": 367
+    }
+  },
+  "comparison": {
+    "status": "passed",
+    "baseline_commit": "25f49ed",
+    "checks": [
+      "推荐电影、顺序、分数及图谱版本完全一致",
+      "社区归属与全图模块度一致，目标电影出现在两种真实子图中",
+      "PageRank与主题PageRank的完整排序、分数完全一致"
+    ],
+    "visible_features": [
+      {
+        "name": "推荐卡片中的默认路径图节点数",
+        "before": 0,
+        "after": 4
+      },
+      {
+        "name": "推荐主要离线指标默认可见",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "两榜交集信息默认可见",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "社区规模分布图默认可访问",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "当前配置ARI默认可见",
+        "before": false,
+        "after": true
+      },
+      {
+        "name": "主题排名变化图",
+        "before": false,
+        "after": true
+      }
+    ],
+    "errors": [],
+    "graph_version": "b0747e97cf3f0490487a",
+    "graph_task_id": "3a8def13083c",
+    "scope": "自动化可见性、数据一致性及同尺寸截图比较；没有独立用户或助教评分。"
+  },
+  "screenshot_viewports": {
+    "before-recommendation.png": [
+      1440,
+      1000
+    ],
+    "after-recommendation.png": [
+      1440,
+      1000
+    ],
+    "before-communities.png": [
+      1440,
+      1000
+    ],
+    "after-communities.png": [
+      1440,
+      1000
+    ],
+    "before-links.png": [
+      1440,
+      1000
+    ],
+    "after-links.png": [
+      1440,
+      1000
+    ]
+  },
+  "live_stage_checks": [
+    "four-stage-view-uses-current-verified-graph",
+    "overview-paths-contain-only-registered-relations",
+    "candidate-click-highlights-entire-proof-and-opens-provenance",
+    "graph-zoom-reset-and-real-svg-export",
+    "recommendation-comparison-displays-actual-metrics-and-all-requested-movies",
+    "switching-recommendation-changes-real-path-without-changing-query",
+    "community-bars-membership-and-ari-match-registered-output",
+    "community-subgraph-labels-do-not-overlap",
+    "parameter-change-uses-current-four-community-comparison",
+    "link-rank-movement-and-overlap-are-computed-from-real-rankings",
+    "changing-topic-retains-global-ranking-and-updates-personalized-ranking",
+    "deepseek-stage-0-reads-named-query",
+    "deepseek-stage-1-reads-named-query",
+    "deepseek-stage-2-reads-named-query",
+    "deepseek-stage-3-reads-named-query",
+    "rank-seven-followup-reads-original-registered-item",
+    "desktop-and-projector-layouts-have-no-horizontal-overflow"
+  ],
+  "semantic_review": {
+    "before": {
+      "history_absence_claim": true,
+      "actual_positive_history_contains_crime": true,
+      "unsupported_witness_narrowness_claim": true
+    },
+    "after": {
+      "registered_result_summaries": [
+        "tool_grounded_summary",
+        "tool_grounded_summary",
+        "tool_grounded_summary",
+        "tool_grounded_summary"
+      ],
+      "rank_seven_reply": "Item-Item协同过滤：用户 635，排除类型 Horror。第7名为 Citizen Kane (1941)，分数 0.1184。历史电影 To Kill a Mockingbird (1962) 与候选电影有 304 位共同高分用户，图中用户 656 是可回查的见证示例，展示路径不是全部支持者。分数用于相似度排序，不是评分概率。"
+    },
+    "scope": "Agent review against actual registered records; not independent human annotation or a general language-model benchmark."
+  },
+  "source_sha256": {
+    "README.md": "79001e47b2ba9835c2e4084cfd0a6b84ea78884dcd259b275a80ace27a22b747",
+    "docs/architecture.md": "4121c9e793b6bc73994dd8c66502c573217c9f4a28911136394ecef4e1d933d0",
+    "docs/frontend-design.md": "fee1739d57c20ea46b6d72fe6052161d7aea2757227b307c23104f923260fdc0",
+    "docs/iteration3-experiment.md": "8063645ce72508e9ad74389f5e019038b0e90eb26702f5f68874ebb79a18ecb7",
+    "docs/iteration3-requirements.md": "39ae9ce3043948c134ea025b39097f44e508016f86307a1ba39a25790ef05f77",
+    "docs/presentation-improvements.md": "81ac3f60a43a2ceb4227325123f0964b32ae53127e8563c659530a41b0e0718c",
+    "graph-ui.js": "ea5017651ac924df220f324b049f51e82a3e4871e448f779466dacf381facdcd",
+    "graph-visuals.js": "d9167a206d9089efe95ddbc8273f5afbb3bb9f25f42bb13783ee782d59ce97c7",
+    "index.html": "f851e8b92e568094cf07a6f897ae285430d3811c4bea9757bdcdb2366093a230",
+    "movielens_agent/core/explanation.py": "ded1b1db22a5c4d2b31c1f35e5a770e8a82509c2b7bfd60c2d37f6e104127922",
+    "movielens_agent/graph/agent_tools.py": "b0bc7cc6a853aac1277742748bde448adf70e1d7b65f8ffcd17dd07f8570b1d1",
+    "movielens_agent/graph/queries.py": "b6700726c18a7c6486c971b7b01577a330e7d0befc08e70226d3ad04db99dc4c",
+    "movielens_agent/graph/service.py": "cba6f191cf7f053a48cbf0cf4a073f4940e89dd2664c61385b40ca545ceddf3c",
+    "presentation.css": "dfb67995eb9a32f3d0aa25cc017787faefdf9bf255ce534f5e6cd431d648effd",
+    "presentation.js": "7604680bfdd7b7d2484631298b8b7a23ac04045a3ca26a63e30fdf6efaf34efb",
+    "scripts/presentation-browser.cjs": "d5d390e4111f2d0f031f8c8004a2b7423e2ddbdc504343a222e3003ef059801f",
+    "scripts/presentation-compare.cjs": "da1fb9e4a8c3101f9e354e22a881c4f16619e528a8d6daed436f1720bbada4db",
+    "scripts/presentation-summary.py": "3e931d91d463723cb4b309fc4db44369da5b78e05596e6c50051f103f0362bef",
+    "server.py": "f5e16ee5480652e85679b5247111e57b5a935bdef85c6e53a8de398907ee27e1",
+    "test_agent_api.py": "0a8eca0dd95403a9ca923070c62212d53463dadf4017435f8324080d79a45691",
+    "test_explanation.py": "f1f1f1ef196b287b81b0b7089999238cda4d73ddba076a9d4dbdfacb5edf119a",
+    "test_graph_pipeline.py": "981e16072c39880fbc0108e61f3ea87fccce3c3bd30aaa94436c0e5eec4e7687",
+    "test_graph_service.py": "b5ed3a32b1afe72d607fac637b5d4f3869ee9f45792896dcfa155618591a4d4c"
+  },
+  "evidence_sha256": {
+    "final/summary.json": "d466236c5471ee839dfc040f70fdabb381136740fa87b64d4edb9daee51c4161",
+    "normal-chat/summary.json": "a583b31531bf98cb024389ad91bc4081a36a8c8eab23375825a404c873c94b65",
+    "comparison/summary.json": "cf50dc4de36f01a2dcf4bc228dabb7d64c5c89715d2a79ce5a5cf7007aa9b7dc",
+    "backend-tests.log": "98d1e60e4f1523a25d9980a37dd8fbce639a7b351ee26c56eb77b88dacab39b8",
+    "frontend-tests.log": "4c0075b699f07477f1863c023ca1c390440d045be3d4708ea4c3e8ae563ad381",
+    "independent-verification.json": "35be0fafcb9a69b036e222df1413e838db7f8a52a969098e071425ecf6c5b256",
+    "composite-answer.json": "7e75bbb1001ffe16861be337aab695762f59d25169d6d1d4210705454b1c17df"
+  },
+  "secret_scan": {
+    "source_files": 23,
+    "secret_like_findings": 0
+  },
+  "limitations": [
+    "Automated and agent-operated checks do not establish TA or human-user acceptance.",
+    "The visual experiment checks visibility and preservation of data, not independent aesthetic preference.",
+    "Algorithms and offline scores are retained; content recommendation remains weaker than the popularity baseline.",
+    "Static metadata historical times and unverified source attributes remain limitations.",
+    "Free-form replies outside registered-result summaries still use limited known-error checks.",
+    "Lecture PPT algorithm-range verification remains pending because those files are absent locally."
+  ]
+}

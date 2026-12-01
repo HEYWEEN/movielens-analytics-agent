@@ -88,10 +88,20 @@ def film_projection(similarities, neighbors):
     return directed.maximum(directed.T).tocsr()
 
 
-def scores_for(state, algorithm, user_index, item_neighbors=None):
+def scores_for(state, algorithm, user_index, item_neighbors=None, candidate_mask=None):
     if algorithm == 'content':
+        if 'content_model' in state:
+            from .quality import content_scores,diversify_content_scores
+            values=content_scores(state['content_model'],state['content_blocks'],user_index)
+            values[state['seen'][user_index].indices]=0
+            if candidate_mask is not None:values[~candidate_mask]=0
+            config=state['content_model']['params']
+            return diversify_content_scores(state,values,config.get('diversity_strength',1.),config.get('diversity_pool',200))
         return np.asarray(state['movie_content'] @ state['user_content'][user_index]).ravel()
     if algorithm == 'item_item':
+        if 'item_model' in state and item_neighbors is None:
+            from .quality import item_scores
+            return item_scores(state['item_model'],user_index)
         neighbors = state['item_neighbors'] if item_neighbors is None else item_neighbors
         # Columns are candidate items; rows are positively observed items.
         denominator = float(state['weighted'][user_index].sum())

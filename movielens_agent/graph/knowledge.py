@@ -230,6 +230,17 @@ def validate_graph(path, version, cutoff):
                 'provenance_types': [row[0] for row in db.execute('SELECT DISTINCT kind FROM provenance')]}
 
 
+def graph_relation(path, relation_id):
+    with open_graph(path) as db:
+        row=db.execute('SELECT * FROM relations WHERE id=?',(relation_id,)).fetchone()
+        if row is None:
+            return {'status':'unknown_id','reason':'目标关系不存在于训练期知识图谱。','relation_id':relation_id}
+        relation=dict(row)
+        relation['provenance']=dict(db.execute('SELECT * FROM provenance WHERE id=?',(relation['provenance_id'],)).fetchone())
+        endpoints={key:dict(db.execute('SELECT id,type,label FROM entities WHERE id=?',(relation[key],)).fetchone()) for key in ('source','target')}
+        return {'status':'completed','relation':relation,'endpoints':endpoints}
+
+
 def graph_node(path, entity_id, limit=40):
     with open_graph(path) as db:
         row = db.execute('SELECT * FROM entities WHERE id=?', (entity_id,)).fetchone()

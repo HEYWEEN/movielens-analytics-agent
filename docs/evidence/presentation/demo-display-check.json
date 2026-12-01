@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-01",
+  "scope": "demo display capabilities and current browser interactions",
+  "verdict": "The demonstrated graph exploration and three task display capabilities are covered by the current implementation and the listed checks. This is not a teacher acceptance or algorithm accuracy claim.",
+  "sources": [
+    {
+      "name": "迭代三_推荐图挖掘链接分析与知识图谱Agent.md",
+      "sha256": "ed0c535257dddef9f77c3df793e283ca8f8780012f301950e1044cd650144747"
+    },
+    {
+      "name": "引言_项目总体要求与汇报安排.md",
+      "sha256": "e255a440021493c0b4334990ac12157f779b242403f243c608965f069a0ff14c"
+    },
+    {
+      "name": "迭代三demo.mp4",
+      "sha256": "4e9bf416ad9faad755a64706a73e2e4cb4481ce5fecd3f7851025b911cb61a8a"
+    }
+  ],
+  "graph_task_id": "545e33e45594",
+  "graph_version": "b0747e97cf3f0490487a",
+  "projection_version": "9ffb43791c040d229305",
+  "source_task_id": "dbca92031417",
+  "analysis_task_id": "f514789cc1fd",
+  "video_reference_frame": {
+    "seconds": 22,
+    "displayed_nodes": 62,
+    "displayed_relations": 205,
+    "sample_user": 344
+  },
+  "current_default": {
+    "nodes": 65,
+    "relations": 486,
+    "entity_types": {
+      "user": 20,
+      "user_group": 2,
+      "movie": 31,
+      "genre": 12
+    }
+  },
+  "features": [
+    "independent /graph browser",
+    "same 65-node graph preview in ordinary conversation and presentation stage one",
+    "entity ID/name search and Chinese genre aliases",
+    "10-200 node bound, 1/2 hops, rating and relation type display filters",
+    "raw entity/relation provenance, T1 and version",
+    "double-click and button recentering",
+    "pointer pan, wheel zoom, reset, SVG export",
+    "focus layout and reduced motion",
+    "all registered recommendation evidence paths selectable",
+    "20/40 node community subgraphs from the original query",
+    "two link Top10 rankings, actual parameters, metrics and resources"
+  ],
+  "regression": {
+    "python": 100,
+    "node": 37,
+    "failures": 0
+  },
+  "http": {
+    "cases": 17,
+    "relation_rows_individually_matched": 1686,
+    "all_rating_timestamps_at_or_before_T1": true,
+    "source_and_analysis_mismatch_blocked": true
+  },
+  "browser": {
+    "engine": "Edge",
+    "default_nodes": 65,
+    "default_edges": 486,
+    "chinese_genre_keyboard_selection": "genre:Drama",
+    "movie_detail_and_button_recenter": "movie:1207",
+    "double_click_recenter": "movie:100",
+    "rating_filter": "all displayed rated edges equal 5 when 5 selected",
+    "node_label_click_target": "selected movie:1207 from the whole node group",
+    "pan": {
+      "before": "0 0 1200 440",
+      "after": "61.111111111111114 -33.333333333333336 1200 440"
+    },
+    "wheel_zoom_width": 960,
+    "reset_width": 1200,
+    "unknown_entity": {
+      "id": "user:344",
+      "rendered_nodes": 0,
+      "reason_visible": true
+    },
+    "community_default": [
+      20,
+      20
+    ],
+    "community_expanded": {
+      "nodes": 40,
+      "edges": 387
+    },
+    "recommendation_path_three": [
+      "user:635",
+      "movie:480",
+      "user:674",
+      "movie:608"
+    ],
+    "link_top_n": [
+      10,
+      10
+    ],
+    "ordinary_graph_preview": {
+      "nodes": 65,
+      "edges": 486
+    },
+    "sessions": [
+      "迭代三 · 推荐、社区与链接分析",
+      "迭代二 · 分类、聚类与降维"
+    ],
+    "iteration3_messages": 18,
+    "iteration3_cards": 9,
+    "iteration2_analysis_cards": 2,
+    "rated_relation_detail": {
+      "id": "rating:94564",
+      "source": "user:635",
+      "target": "movie:1203",
+      "rating": 5,
+      "timestamp_utc": "2000-12-02 14:51:04 UTC",
+      "training_cutoff_utc": "2000-12-02 14:52:18 UTC",
+      "provenance_source": "ratings_clean.dat"
+    }
+  },
+  "svg_export": {
+    "passed": true,
+    "nodes": 65,
+    "relations": 486,
+    "width": 1200,
+    "height": 440,
+    "bytes": 699099,
+    "sha256": "e26d398a94f9ca1d0f36c3c5365fa4ec62c3694c60206b5a32ce56b1a67f48a0",
+    "source": "real browser SVG export"
+  },
+  "published_files_sha256_unchanged": 81,
+  "new_algorithm_query_files": 0,
+  "production_models_retrained": false,
+  "parameters_reselected": false,
+  "metrics_or_rankings_changed": false,
+  "live_agent_requests_this_round": 0,
+  "known_boundaries": [
+    "This is a bounded display of actual training relations, not the whole graph drawn at once.",
+    "Video user344 is absent from this T1 training graph; actual local examples635/639 and movie260 are used.",
+    "Content recommendation and Ward/global PageRank retain the documented baseline weaknesses.",
+    "Metadata historical validity is not established; raw conflicts and derived provenance remain visible.",
+    "Unissued lecture PPTs are not claimed as reviewed; algorithms follow categories in the issued written requirements."
+  ],
+  "raw_evidence_directory": "runs/demo-display-parity-20261201/",
+  "prior_live_agent_and_independent_algorithm_evidence": "runs/final-alignment-20261201/",
+  "preview": {
+    "path": "runs/demo-display-parity-20261201/knowledge-graph-preview.png",
+    "width": 1400,
+    "height": 513,
+    "source": "rasterization of the actual exported SVG"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "scope": "Conversation directory follows the actual right-hand scroll position",
+  "root_cause": "Only directory click updated aria-current; conversation scroll was not observed",
+  "implementation": [
+    "Passive scroll listener coalesced with requestAnimationFrame",
+    "Section remains active throughout its answer; first and last sections handled",
+    "ResizeObserver tracks asynchronous card/layout changes",
+    "Selected directory item scrolls into its own visible area without scrolling other panels",
+    "Navigation request identity is independent of scroll-driven selection"
+  ],
+  "regression": {
+    "node_tests": 42,
+    "failures": 0,
+    "new_cases": 3,
+    "log": "runs/directory-scroll-20261202/frontend-tests.log"
+  },
+  "browser": {
+    "engine": "Edge",
+    "manual_scroll_checks": [
+      {
+        "scroll_top": 2530,
+        "selected": "02 推荐与命中"
+      },
+      {
+        "scroll_top": 4627,
+        "selected": "04 换用户对照"
+      },
+      {
+        "scroll_top": 1831,
+        "selected": "02 推荐与命中"
+      },
+      {
+        "scroll_top": 16411.5,
+        "selected": "09 效果与局限"
+      },
+      {
+        "scroll_top": 13615.5,
+        "selected": "08 切换主题"
+      }
+    ],
+    "last_selected_item_visible": true,
+    "iteration_two_directory_hidden": true,
+    "iteration_three_restore": {
+      "selected": "01 图谱与来源",
+      "scroll_top": 0,
+      "selected_count": 1
+    },
+    "directory_click_after_restore": {
+      "selected": "04 换用户对照",
+      "settled_scroll_top": 3456
+    },
+    "retained_sessions": 2,
+    "iteration_three_messages": 18
+  },
+  "backend_or_model_changes": false,
+  "saved_conversation_content_changed": false
+}

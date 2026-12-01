@@ -18,6 +18,8 @@ from movielens_agent.storage.artifacts import file_sha256
 from .algorithms import (film_projection, fit_communities, fit_recommenders, graph_matrices,
                          movie_similarities, pagerank)
 from .knowledge import build_graph, json_text, open_graph, read_json, verified_inputs
+from .quality import (load_recipe,similarity_matrix,fit_quality_recommenders,fit_quality_communities,
+                      global_exposure_targets,exposure_quality,topic_probe_quality,baseline_comparison,choose_demo_cases)
 
 GRAPH_ARTIFACTS = ('knowledge.sqlite3', 'models.joblib', 'projection.npz', 'report.json',
                    'communities.json', 'links.json')
@@ -31,8 +33,17 @@ GRAPH_TOOLS = {'recommendation.content': ('recommendation', 'content'),
 
 def normalize_graph_config(config=None):
     config = dict(config or {})
-    defaults = {'n_communities': 8, 'projection_neighbors': 12, 'min_common_users': 2,
-                'item_neighbor_options': [20, 40], 'default_topic': 'Drama'}
+    mode=config.get('quality_recipe','quality-v1')
+    if mode not in ('legacy','quality-v1'):raise ValueError('未知图算法方案。')
+    recipe,_=load_recipe()
+    defaults = {'n_communities': recipe['n_communities'] if mode!='legacy' else 8,
+                'projection_neighbors': recipe['projection']['neighbors'] if mode!='legacy' else 12,
+                'min_common_users': 2, 'quality_recipe':mode,
+                'item_neighbor_options': [recipe['item']['params']['neighbors']] if mode!='legacy' else [20,40],
+                'default_topic': recipe['default_topic'] if mode!='legacy' else 'Drama',
+                'global_alpha':recipe['link']['global_alpha'] if mode!='legacy' else .85,
+                'topic_alpha':recipe['link']['topic_alpha'] if mode!='legacy' else .85,
+                'topic_seed_power':recipe['link']['topic_seed_power'] if mode!='legacy' else 0.}
     if set(config) - set(defaults):
         raise ValueError('图谱配置含未支持参数。')
     result = defaults | config
@@ -47,6 +58,9 @@ def normalize_graph_config(config=None):
     result['item_neighbor_options'] = sorted(set(choices))
     if not isinstance(result['default_topic'], str) or not result['default_topic']:
         raise ValueError('默认主题不能为空。')
+    for key in ('global_alpha','topic_alpha'):
+        if isinstance(result[key],bool) or not isinstance(result[key],(int,float)) or not .5<=result[key]<=.95:raise ValueError(key+' 必须介于0.5和0.95。')
+    if isinstance(result['topic_seed_power'],bool) or not isinstance(result['topic_seed_power'],(int,float)) or not -.5<=result['topic_seed_power']<=.5:raise ValueError('topic_seed_power 必须介于-0.5和0.5。')
     return result
 
 
@@ -67,6 +81,8 @@ def run_graph(analysis_dir, output_dir, config=None, on_progress=None):
     inputs = verified_inputs(analysis_dir)
     data = inputs['data']; graph_version = inputs['graph_version']
     analysis_dir = inputs['analysis_dir']
+    recipe,recipe_sha256=load_recipe()
+    optimized=config['quality_recipe']!='legacy'
     source = {'analysis_dir': str(analysis_dir), 'analysis_task_id': analysis_dir.name,
               'analysis_version': inputs['analysis_report']['analysis_version'],
               'analysis_manifest_sha256': file_sha256(analysis_dir / 'manifest.json'),
@@ -77,34 +93,50 @@ def run_graph(analysis_dir, output_dir, config=None, on_progress=None):
         audit = build_graph(staging / 'knowledge.sqlite3', inputs)
         progress('project', '图谱已校验，正在从关系库生成训练期矩阵和电影投影')
         state = graph_matrices(staging / 'knowledge.sqlite3')
-        similarities = movie_similarities(state['binary'], config['min_common_users'])
+        similarities = (similarity_matrix(state,recipe['projection']['activity_power'],recipe['projection']['shrinkage'],config['min_common_users'])
+                        if optimized else movie_similarities(state['binary'], config['min_common_users']))
         projection = film_projection(similarities, config['projection_neighbors'])
         if projection.nnz == 0:
             raise ValueError('训练图没有有效电影连接，不能执行上层任务。')
         projection_version = hashlib.sha256(json_text({'graph_version': graph_version,
             'projection_neighbors': config['projection_neighbors'],
-            'min_common_users': config['min_common_users'], 'cosine_shrinkage': 10,
+            'min_common_users': config['min_common_users'], 'cosine_shrinkage': recipe['projection']['shrinkage'] if optimized else 10,
+            'activity_power':recipe['projection']['activity_power'] if optimized else 0.,
+            'projection_schema':'training-co-like-cosine-v2',
             'definition': 'symmetric maximum of per-movie top-k shrunk co-like cosine edges'}).encode()).hexdigest()[:20]
         progress('recommendation', '正在比较内容推荐与 Item-Item；验证选参数，测试仅作最终评价')
         # Static relation matrices and content profiles are already frozen.
-        recommendations = fit_recommenders(state, similarities, data, config['item_neighbor_options'], config['min_common_users'])
+        recommendations = (fit_quality_recommenders(state,data,staging/'knowledge.sqlite3',recipe,config['item_neighbor_options'])
+                           if optimized else fit_recommenders(state, similarities, data, config['item_neighbor_options'], config['min_common_users']))
         progress('community', '正在同一电影投影上执行 KMeans 与凝聚层次社区发现')
-        labels, communities = fit_communities(projection, config['n_communities'])
+        labels, communities = (fit_quality_communities(state,projection,config['n_communities'],recipe,data)
+                               if optimized else fit_communities(projection, config['n_communities']))
         progress('link_analysis', '正在执行 PageRank 与主题 PageRank 并核对收敛')
         if config['default_topic'] not in state['genres']:
             raise ValueError('默认主题不存在于训练期图谱。')
         topic = np.array([config['default_topic'] in state['movies'][int(mid)]['genres'] for mid in state['movie_ids']], dtype=float)
-        global_scores, global_metrics = pagerank(projection)
-        topic_scores, topic_metrics = pagerank(projection, topic)
+        topic *= (state['positive_counts']+1.)**config['topic_seed_power']
+        global_scores, global_metrics = pagerank(projection,alpha=config['global_alpha'])
+        topic_scores, topic_metrics = pagerank(projection, topic,alpha=config['topic_alpha'])
         links = {'pagerank': {'scores': global_scores.tolist(), 'metrics': global_metrics,
-                             'params': {'alpha': .85, 'teleportation': 'uniform'}},
+                             'params': {'alpha': config['global_alpha'], 'teleportation': 'uniform'}},
                  'topic_pagerank': {'scores': topic_scores.tolist(), 'metrics': topic_metrics,
-                                   'params': {'alpha': .85, 'topic': config['default_topic'],
-                                              'teleportation': 'uniform over training movies with selected genre'}}}
+                                   'params': {'alpha': config['topic_alpha'], 'topic': config['default_topic'],
+                                              'seed_power':config['topic_seed_power'],
+                                              'teleportation': 'training genre mask times (positive_count+1)^seed_power'}}}
+        if optimized:
+            links['pagerank']['evaluation']={period:exposure_quality(global_scores,state['movie_ids'],global_exposure_targets(state,data,period)) for period in ('validation','test')}
+            links['pagerank']['evaluation']['scope']='future attention proxy from held-out ratings, not film quality or individual recommendation accuracy'
+            links['topic_pagerank']['evaluation']={period:topic_probe_quality(projection,state,config['topic_alpha'],config['topic_seed_power'],period) for period in ('validation','test')}
+            links['topic_pagerank']['evaluation']['scope']='disjoint hidden-topic movie probes on the training graph; probe genres excluded from teleport seeds; distinct from temporal rating test'
+        state['link_defaults']={'global_alpha':config['global_alpha'],'topic_alpha':config['topic_alpha'],'topic_seed_power':config['topic_seed_power']}
         state.update({'projection': projection, 'community_labels': labels,
                       'known_user_ids': set(data.users), 'known_movie_ids': set(data.movies),
                       'graph_version': graph_version, 'projection_version': projection_version,
                       'link_scores': {'pagerank': global_scores, 'topic_pagerank': topic_scores}})
+        comparison=baseline_comparison(state,data) if optimized else None
+        demo=choose_demo_cases(state,data) if optimized else None
+        if demo:demo['defaults']['communities']=config['n_communities']
         community_artifact = {name: {'labels': values.tolist(), **communities['algorithms'][name]}
                               for name, values in labels.items()}
         state['recommendation_report'] = recommendations
@@ -123,12 +155,19 @@ def run_graph(analysis_dir, output_dir, config=None, on_progress=None):
                       'unresolved_conflicts': quality.get('unresolved_ties'),
                       'disposition': quality.get('disposition')},
                   'validation': audit, 'recommendation': recommendations, 'community': communities,
+                  'quality_comparison':comparison,'recommended_demo':demo,
                   'link_analysis': {key: {k: v for k, v in value.items() if k != 'scores'} for key, value in links.items()},
                   'projection': {'version': projection_version, 'nodes': len(state['movie_ids']),
-                      'undirected_edges': int(projection.nnz // 2), 'weight': 'cosine of training co-like users times support/(support+10)',
+                      'undirected_edges': int(projection.nnz // 2), 'weight': 'activity-weighted training co-like cosine times support/(support+shrinkage)' if optimized else 'cosine of training co-like users times support/(support+10)',
                       'top_neighbors': config['projection_neighbors'], 'minimum_common_users': config['min_common_users'],
+                      'activity_power':recipe['projection']['activity_power'] if optimized else 0.,
+                      'cosine_shrinkage':recipe['projection']['shrinkage'] if optimized else 10.,
                       'construction': 'only SQL training relations from the verified knowledge graph; no held-out edges',
-                      'cf_projection': 'User/movie positive matrix from latest training rating; Item-Item per-row neighbors chosen on validation only'},
+                      'cf_projection': 'Latest training positive matrix; separately recorded recommendation neighbor recipe, never validation/test input edges'},
+                  'quality_recipe': {'version':recipe['version'],'sha256':recipe_sha256,'selection_period':'validation',
+                      'selected_for_clean_data_version':recipe['selected_for_clean_data_version'],
+                      'same_source_as_selection':recipe['selected_for_clean_data_version']==data.source_manifest.get('clean_data_version'),
+                      'content_definition':recipe['content']['definition'],'tradeoffs':recipe['selection_tradeoffs']} if optimized else None,
                   'registered_tools': list(GRAPH_TOOLS),
                   'limitations': ['静态电影和用户属性没有逐属性生效时间；只纳入训练期出现实体，按提供快照使用，不能证明历史属性已正确。',
                       '用户自填属性与同频冲突未经现实事实核验，清洗格式正确不代表内容真实。',

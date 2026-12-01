@@ -1,5 +1,5 @@
 # Dataset and generated artifacts are not redistributed in this repository.
-/ml-1m/
+/ml-1m
 /data/
 /runs/
 /.runtime/
@@ -8,6 +8,7 @@
 *.zip
 
 # Local environments and editor/system files.
+/.idea/
 __pycache__/
 *.py[cod]
 .venv/

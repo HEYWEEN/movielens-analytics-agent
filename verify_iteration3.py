@@ -65,19 +65,39 @@ def verify(output_dir):
     graph=nx.from_scipy_sparse_array(projection)
     links=json.loads((output/'links.json').read_text())
     topic=report['configuration']['default_topic']
-    personalization={i:float(topic in state['movies'][int(mid)]['genres']) for i,mid in enumerate(state['movie_ids'])}
+    seed_power=links['topic_pagerank']['params'].get('seed_power',0.)
+    personalization={i:float(topic in state['movies'][int(mid)]['genres'])*(float(state['positive_counts'][i])+1.)**seed_power for i,mid in enumerate(state['movie_ids'])}
     for algorithm in ('pagerank','topic_pagerank'):
-        expected=nx.pagerank(graph,alpha=.85,personalization=personalization if algorithm=='topic_pagerank' else None,
+        expected=nx.pagerank(graph,alpha=links[algorithm]['params']['alpha'],personalization=personalization if algorithm=='topic_pagerank' else None,
                              tol=1e-13,max_iter=1000)
         actual=np.array(links[algorithm]['scores'])
         np.testing.assert_allclose(actual,[expected[i] for i in range(len(actual))],atol=1e-9)
         assert abs(actual.sum()-1)<1e-8 and np.isfinite(actual).all() and (actual>=0).all()
+    observation_count=0
+    if report.get('quality_recipe'):
+        records={}
+        with source.open(encoding='utf-8') as rows:
+            for line in rows:
+                uid,mid,rating,timestamp=map(int,line.rstrip('\n').split('::'))
+                if report['T1']<timestamp<=report['T2'] and rating>=4:
+                    records.setdefault((uid,mid),set()).add((rating,timestamp))
+        for uid,observations in report['recommendation']['validation_observations'].items():
+            ui=state['user_index'][int(uid)]
+            for row in observations:
+                assert (row['rating'],row['timestamp']) in records[(int(uid),row['movie_id'])]
+                assert not state['seen'][ui,state['movie_index'][row['movie_id']]]
+                observation_count+=1
+        case=report['recommended_demo']['cases'][0]['user_id']
+        recommendations=execute_graph_tool('recommendation.content',output,user_id=case,limit=10,exclude_genres=['Horror'])
+        for movie in recommendations['results'][0]['ranked_movies']:
+            parts=movie['score_components']
+            assert abs(movie['score']-parts['relevance_term']-parts['diversity_bonus'])<1e-6
     return {'status':'verified','graph_version':manifest['graph_version'],
         'projection_version':manifest['projection_version'],'verified_independent_tools':len(GRAPH_TOOLS),
         'verified_recommendation_paths':paths,'entity_counts':audit['entity_counts'],'relation_counts':audit['relation_counts'],
         'heldout_exclusion':{'validation':independent_validation,'test':independent_test},
         'pagerank_crosscheck':'both algorithms match independent NetworkX implementation',
-        'isolated_movies_unassigned':int((~active).sum())}
+        'isolated_movies_unassigned':int((~active).sum()),'verified_validation_feedback_records':observation_count}
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('output_dir',type=Path);args=parser.parse_args()

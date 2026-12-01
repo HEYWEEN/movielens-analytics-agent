@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-01",
+  "status": "implemented_and_verified",
+  "resolved_findings": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05"
+  ],
+  "backend_tests": {
+    "passed": 95,
+    "log": "backend-tests.log"
+  },
+  "frontend_tests": {
+    "passed": 33,
+    "log": "frontend-tests.log"
+  },
+  "api_cases": 6,
+  "live_agent_requests": 2,
+  "graph_version": "b0747e97cf3f0490487a",
+  "projection_version": "9ffb43791c040d229305",
+  "query_version": "ml1m-graph-query-v11",
+  "model_training_or_parameter_search": false,
+  "preserved_conversations": 2,
+  "limitations": [
+    "Lecture PPT page alignment remains unverified because the corresponding lecture PPTs are unavailable locally.",
+    "Frozen algorithm evaluation values are unchanged; user/movie seed PageRank has no separate held-out evaluation.",
+    "Static user/movie metadata lacks historical effective dates; snapshot assumptions and conflict markers remain disclosed."
+  ],
+  "source_evidence_directory": "runs/review-improvements-20261201/",
+  "independent_verification": {
+    "status": "verified",
+    "graph_version": "b0747e97cf3f0490487a",
+    "projection_version": "9ffb43791c040d229305",
+    "verified_independent_tools": 6,
+    "verified_recommendation_paths": 18,
+    "entity_counts": {
+      "genre": 18,
+      "movie": 3662,
+      "user": 5400,
+      "user_group": 10
+    },
+    "relation_counts": {
+      "has_genre": 6142,
+      "member_of_user_group": 10602,
+      "rated": 800168
+    },
+    "heldout_exclusion": {
+      "validation": 100021,
+      "test": 100020
+    },
+    "pagerank_crosscheck": "both algorithms match independent NetworkX implementation",
+    "isolated_movies_unassigned": 367,
+    "verified_validation_feedback_records": 12648
+  },
+  "browser_checks": [
+    "two conversations and original message cards preserved",
+    "upstream statuses and eight artifact links restored",
+    "one-hop expansion and recentering",
+    "raw relation timestamps and provenance",
+    "projection weight and graph version",
+    "community expands to 24 original nodes and collapses to six",
+    "Enter selects the actual edge",
+    "presentation view expanded panel is not clipped",
+    "parameter/metric/resource tables and benchmark scope",
+    "no horizontal page overflow or browser errors"
+  ]
+}

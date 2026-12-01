@@ -16,6 +16,28 @@ from movielens_agent.graph.http import handle_get,handle_post
 
 
 class GraphServiceTests(unittest.TestCase):
+    def test_named_result_selection_preserves_original_record_and_checks_source(self):
+        original = self.service.query('recommendation', '333333333333', user_id=1, limit=3)
+        query_id = original['query_id']
+        snapshot = self.service.registered_query('333333333333', query_id)
+        selected = self.service.read_result('333333333333', query_id, rank=2, algorithm='content')
+        self.assertEqual(selected['status'], 'completed', selected)
+        self.assertEqual(selected['evidence']['results'][0]['ranked_movies'][0]['rank'], 2)
+        self.assertEqual(len(selected['evidence']['results']), 1)
+        self.assertEqual(self.service.registered_query('333333333333', query_id), snapshot)
+        self.assertEqual(self.service.read_result('333333333333', query_id, source_task_id='999999999999')['error'],
+                         'graph_source_mismatch')
+        self.assertEqual(self.service.read_result('333333333333', query_id, rank=100)['status'], 'unavailable')
+
+    def test_movie_evidence_uses_registered_membership(self):
+        original = self.service.query('community', '333333333333')
+        selected = self.service.read_result('333333333333', original['query_id'], movie_id=1)
+        self.assertEqual(selected['status'], 'completed', selected)
+        for row in selected['evidence']['results']:
+            self.assertEqual(row['target_assignment']['movie_id'], 1)
+            self.assertEqual(len(row['communities']), 1)
+            self.assertIn(1, row['communities'][0]['member_movie_ids'])
+
     @classmethod
     def setUpClass(cls):
         # Shared tiny synthetic fixture constructor; never production artifacts.
@@ -92,8 +114,25 @@ class GraphServiceTests(unittest.TestCase):
             self.assertEqual(request(prefix+'/query',{'task':'recommendation','user_id':1})[1]['status'],'completed')
             self.assertEqual(request(prefix+'/query',{'task':'recommendation','user_id':1,'graph_task_id':'444444444444'})[0],409)
             self.assertEqual(request(prefix+'/node?entity_id=user:1')[1]['status'],'completed')
+            node=request(prefix+'/node?entity_id=user:1&limit=2')[1]
+            self.assertEqual(len(node['relations']),2)
+            relation=node['relations'][0]
+            fact=request(prefix+'/relation?relation_id='+relation['id'])[1]
+            self.assertEqual(fact['relation']['rating'],relation['rating'])
+            self.assertEqual(fact['graph_version'],node['graph_version'])
+            self.assertEqual(request(prefix+'/relation?relation_id=missing')[1]['status'],'unknown_id')
+            self.assertEqual(request(prefix+'/node?entity_id=user:1&limit=invalid')[0],409)
+            browse=request(prefix+'/browse?entity_id=user:1&node_limit=20&min_rating=4')[1]
+            self.assertEqual(browse['status'],'completed',browse)
+            self.assertLessEqual(browse['displayed_nodes'],20)
+            self.assertTrue(all(e['type']!='rated' or e['rating']>=4 for e in browse['visualization']['edges']))
+            self.assertEqual(request(prefix+'/browse?entity_id=user:1&relations=')[1]['displayed_relations'],0)
+            self.assertEqual(request(prefix+'/browse?node_limit=bad')[0],409)
+            self.assertEqual(request(prefix+'/entities?type=user&q=1')[1]['entities'][0]['id'],'user:1')
+            self.assertNotEqual(request(prefix+'/browse?source_task_id=wrong')[1]['status'],'completed')
+            self.assertNotEqual(request(prefix+'/entities?analysis_task_id=wrong')[1]['status'],'completed')
             status,reply=request('/api/graph/tasks',{'analysis_task_id':'222222222222','source_task_id':'111111111111',
-                 'graph_config':{'n_communities':2,'projection_neighbors':3,'item_neighbor_options':[2]}})
+                 'graph_config':{'n_communities':2,'projection_neighbors':3,'item_neighbor_options':[2],'default_topic':'Drama'}})
             self.assertEqual(status,202)
             for _ in range(100):
                 task=self.service.status(reply['graph_task_id'])

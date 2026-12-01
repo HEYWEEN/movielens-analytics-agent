@@ -1,0 +1,237 @@
+{
+  "version": "ml1m-quality-v1",
+  "selected_for_clean_data_version": "8891cc6d797569c0",
+  "training_cutoff": 975768738,
+  "validation_cutoff": 978133414,
+  "selection_period": "validation",
+  "content": {
+    "params": {
+      "genre_idf": true,
+      "year_weight": 0,
+      "title_weight": 0,
+      "negative_weight": 0,
+      "half_life_days": 0,
+      "support_prior": 0.15,
+      "diversity_strength": 0.7,
+      "diversity_pool": 200
+    },
+    "display_name": "内容主导混合推荐",
+    "validation": {
+      "precision_at_10": 0.05197505197505197,
+      "recall_at_10": 0.026687602324654645,
+      "ndcg_at_10": 0.06515111687636636,
+      "evaluated_users": 481,
+      "mean_tie_rate_at_10": 0.00582120582120582,
+      "catalog_coverage_at_10": 0.1490988530857455,
+      "genre_intra_list_diversity": 0.21455579171261427,
+      "mean_cross_user_jaccard_at_10": 0.0781901779592956,
+      "mean_training_novelty_bits": 3.553210735321045,
+      "candidate_policy": "all training-observed movies minus all training-rated pairs; no sampled negatives",
+      "relevance": "held-out rating >=4; repeated items deduplicated; macro average; missing ratings are not known dislikes"
+    },
+    "definition": "IDF genre content cosine + explicit training-support calibration, with genre MMR reranking; not pure content-only recommendation"
+  },
+  "item": {
+    "params": {
+      "activity_power": 1.0,
+      "shrinkage": 30.0,
+      "minimum_common": 2,
+      "neighbors": 80,
+      "normalization_power": 0.3,
+      "negative_weight": 0.0,
+      "half_life_days": 180
+    },
+    "display_name": "Item-Item协同过滤",
+    "validation": {
+      "precision_at_10": 0.12494802494802495,
+      "recall_at_10": 0.05877385986585731,
+      "ndcg_at_10": 0.14163145405792998,
+      "evaluated_users": 481,
+      "mean_tie_rate_at_10": 0.0,
+      "catalog_coverage_at_10": 0.05188421627525942,
+      "genre_intra_list_diversity": 0.7030244330234686,
+      "mean_cross_user_jaccard_at_10": 0.10290456146021161,
+      "mean_training_novelty_bits": 1.9943091869354248,
+      "candidate_policy": "all training-observed movies minus all training-rated pairs; no sampled negatives",
+      "relevance": "held-out rating >=4; repeated items deduplicated; macro average; missing ratings are not known dislikes"
+    }
+  },
+  "projection": {
+    "activity_power": 0.5,
+    "shrinkage": 10.0,
+    "minimum_common": 2,
+    "neighbors": 20
+  },
+  "n_communities": 6,
+  "community": {
+    "kmeans": {
+      "view": {
+        "embedding": "svd",
+        "dimensions": 28,
+        "genre_weight": 0.075
+      },
+      "validation": {
+        "weighted_modularity": 0.5725826948425166,
+        "weighted_cut_ratio": 0.23206161187685723,
+        "silhouette_in_graph_embedding": 0.14356888830661774,
+        "silhouette_sample_nodes": 1200,
+        "community_count": 6,
+        "nodes": 3662,
+        "assigned_nodes": 3295,
+        "edges": 58987,
+        "isolated_nodes": 367,
+        "unassigned_nodes": 367,
+        "connected_components": 368,
+        "embedding_dimensions": 46,
+        "fit_seconds": 0.5793300829827785,
+        "isolate_policy": "no graph connections: unassigned (-1), not a learned community or noise diagnosis",
+        "validation_community_log_lift": 0.034333829184183776,
+        "community_genre_js_distance_mean": 0.6000354378380148,
+        "community_genre_js_distance_min": 0.2641215413991526,
+        "largest_community_fraction": 0.22336874051593322,
+        "community_sizes": [
+          736,
+          558,
+          263,
+          540,
+          514,
+          684
+        ],
+        "log_lift_scope": "macro average over the fixed eligible held-out users; log user training-community affinity / training-popularity community prior, smoothing=10; unassigned target contributes zero",
+        "genre_scope": "auxiliary semantic difference, no ground-truth community labels; multi-label genre counts normalized within each community",
+        "reference_modularity": 0.592362275191872,
+        "reference_weighted_cut_ratio": 0.21318919859927227,
+        "reference_silhouette": 0.1198832094669342,
+        "reference_scope": "fixed original cosine/top12 projection and its fixed SVD32 view; same 1200-movie sample for all configurations"
+      }
+    },
+    "agglomerative": {
+      "view": {
+        "embedding": "svd",
+        "dimensions": 8,
+        "genre_weight": 0.1
+      },
+      "validation": {
+        "weighted_modularity": 0.5638218457940969,
+        "weighted_cut_ratio": 0.21450579180891768,
+        "silhouette_in_graph_embedding": 0.3009952902793884,
+        "silhouette_sample_nodes": 1200,
+        "community_count": 6,
+        "nodes": 3662,
+        "assigned_nodes": 3295,
+        "edges": 58987,
+        "isolated_nodes": 367,
+        "unassigned_nodes": 367,
+        "connected_components": 368,
+        "embedding_dimensions": 26,
+        "fit_seconds": 0.43223816697718576,
+        "isolate_policy": "no graph connections: unassigned (-1), not a learned community or noise diagnosis",
+        "validation_community_log_lift": 0.032286983919600505,
+        "community_genre_js_distance_mean": 0.631432901315924,
+        "community_genre_js_distance_min": 0.25034131259374454,
+        "largest_community_fraction": 0.2661608497723824,
+        "community_sizes": [
+          877,
+          733,
+          812,
+          266,
+          386,
+          221
+        ],
+        "log_lift_scope": "macro average over the fixed eligible held-out users; log user training-community affinity / training-popularity community prior, smoothing=10; unassigned target contributes zero",
+        "genre_scope": "auxiliary semantic difference, no ground-truth community labels; multi-label genre counts normalized within each community",
+        "reference_modularity": 0.5778501999135597,
+        "reference_weighted_cut_ratio": 0.2008540238061778,
+        "reference_silhouette": 0.10232610255479813,
+        "reference_scope": "fixed original cosine/top12 projection and its fixed SVD32 view; same 1200-movie sample for all configurations"
+      }
+    }
+  },
+  "link": {
+    "global_alpha": 0.85,
+    "topic_alpha": 0.65,
+    "topic_seed_power": 0.0,
+    "global_validation": {
+      "future_positive_exposure_ndcg_at_20": 0.9656089338430068,
+      "future_positive_exposure_share_at_20": 0.06817867275621065,
+      "scope": "graded relevance log1p(distinct held-out high-rating users per training-catalog movie); a future-attention proxy, not film quality or personal preference"
+    },
+    "topic_validation": {
+      "period": "validation",
+      "macro_ndcg_at_20": 0.8734897368699461,
+      "macro_precision_at_20": 0.8416666666666667,
+      "topics": [
+        {
+          "topic": "Sci-Fi",
+          "seed_movies": 171,
+          "probe_movies": 767,
+          "relevant_probe_movies": 55,
+          "precision_at_20": 1.0,
+          "recall_at_20": 0.36363636363636365,
+          "ndcg_at_20": 1.0
+        },
+        {
+          "topic": "Drama",
+          "seed_movies": 877,
+          "probe_movies": 767,
+          "relevant_probe_movies": 298,
+          "precision_at_20": 0.9,
+          "recall_at_20": 0.06040268456375839,
+          "ndcg_at_20": 0.9066460045103513
+        },
+        {
+          "topic": "Animation",
+          "seed_movies": 64,
+          "probe_movies": 767,
+          "relevant_probe_movies": 26,
+          "precision_at_20": 0.6,
+          "recall_at_20": 0.46153846153846156,
+          "ndcg_at_20": 0.7057312159755996
+        },
+        {
+          "topic": "Action",
+          "seed_movies": 292,
+          "probe_movies": 767,
+          "relevant_probe_movies": 111,
+          "precision_at_20": 1.0,
+          "recall_at_20": 0.18018018018018017,
+          "ndcg_at_20": 1.0
+        },
+        {
+          "topic": "Horror",
+          "seed_movies": 206,
+          "probe_movies": 767,
+          "relevant_probe_movies": 61,
+          "precision_at_20": 1.0,
+          "recall_at_20": 0.32786885245901637,
+          "ndcg_at_20": 1.0
+        },
+        {
+          "topic": "Romance",
+          "seed_movies": 278,
+          "probe_movies": 767,
+          "relevant_probe_movies": 96,
+          "precision_at_20": 0.55,
+          "recall_at_20": 0.11458333333333333,
+          "ndcg_at_20": 0.6285612007337259
+        }
+      ],
+      "scope": "topic labels of probe movies are excluded from the teleport vector; ranking candidates are the fixed movie-hash probe fold only; graph edges use training behaviors only. This is transductive topic-label retrieval, not a human relevance judgment."
+    }
+  },
+  "default_topic": "Sci-Fi",
+  "baseline_graph_task_id": "3a8def13083c",
+  "selection_tradeoffs": [
+    "Each graph algorithm uses the same behavioral projection; community views and PageRank alpha values are independently selected and explicitly reported.",
+    "Original-space silhouette is retained as a fixed-reference check; semantic separation, later-behavior lift and geometry need not improve together.",
+    "Support calibration improves content ranking but reduces novelty; both pure metadata and old genre-only controls remain in the experiment report."
+  ],
+  "evidence_sha256": {
+    "recommendation-validation.json": "52a3a87d2bf149272470fe05fa5892bd8efea7b207c739d13e822340b5a53b62",
+    "recommendation-refinement.json": "54d945317b6aeac391e5f286fb647a998e80af743d70052664ca8276e38e7824",
+    "graph-validation.json": "a21d85097ce50878ce313ae24d60114b1a474209233371839e70ec27d028077f",
+    "graph-refinement.json": "441024330dfe7456c3b4d85858a66b5a71ec71c0e1b77869bdd316302994d929",
+    "community-refinement.json": "931b316b8259d5b5f39456dc28eddb2c386be8a136ea821ac91818789ac2a578",
+    "final-selection-protocol.json": "1283e6a11b273b99d5e450ae15e9b0ba64ca0e5009b2237b86157d77cfe11625"
+  }
+}

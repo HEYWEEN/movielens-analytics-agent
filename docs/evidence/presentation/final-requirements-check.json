@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-01",
+  "verdict": "Earlier written-function and representative-flow review. Its broad video display conclusion was incomplete; the independent graph browser and richer subgraphs are now implemented and separately reviewed in demo-display-check.json.",
+  "sources": [
+    {
+      "path": "/Users/ginkgoferry/大数据分析/Lab2026/Lab2/迭代三_推荐图挖掘链接分析与知识图谱Agent.md",
+      "sha256": "ed0c535257dddef9f77c3df793e283ca8f8780012f301950e1044cd650144747"
+    },
+    {
+      "path": "/Users/ginkgoferry/大数据分析/Lab2026/Lab2/迭代三demo.mp4",
+      "sha256": "4e9bf416ad9faad755a64706a73e2e4cb4481ce5fecd3f7851025b911cb61a8a"
+    }
+  ],
+  "course_material_policy": {
+    "lecture_ppts_not_issued": true,
+    "selection_basis": "algorithm categories explicitly listed in the issued requirements, as clarified by the user",
+    "no_unissued_ppt_page_todo": true,
+    "no_claim_to_have_read_unissued_slides": true
+  },
+  "changes": [
+    "Default display selects the first already-registered path explicitly lacking recorded metadata conflicts; otherwise preserves the original first path.",
+    "Ordinary cards, presentation overview and registered-result factual explanations use the same rule.",
+    "All raw paths, relation IDs, uncertainty markers, ranks, scores and publication files remain intact.",
+    "Current protocol, interfaces, interactions, course-material policy and demo-specific calculation/parameter explanations synchronized in project documents."
+  ],
+  "requirements": [
+    {
+      "id": "G01",
+      "status": "verified"
+    },
+    {
+      "id": "G02",
+      "status": "verified"
+    },
+    {
+      "id": "G03",
+      "status": "verified"
+    },
+    {
+      "id": "G04",
+      "status": "verified"
+    },
+    {
+      "id": "R01",
+      "status": "verified"
+    },
+    {
+      "id": "R02",
+      "status": "verified"
+    },
+    {
+      "id": "C01",
+      "status": "verified"
+    },
+    {
+      "id": "C02",
+      "status": "verified"
+    },
+    {
+      "id": "L01",
+      "status": "verified"
+    },
+    {
+      "id": "L02",
+      "status": "verified"
+    },
+    {
+      "id": "U01",
+      "status": "verified"
+    },
+    {
+      "id": "U02",
+      "status": "verified"
+    },
+    {
+      "id": "U03",
+      "status": "verified"
+    },
+    {
+      "id": "E01",
+      "status": "verified"
+    }
+  ],
+  "video_alignment": "video-alignment.json",
+  "regression": {
+    "backend_passed": 97,
+    "frontend_passed": 35,
+    "new_tests_cover": [
+      "conflict-free display preference with unchanged publication",
+      "legacy and fully flagged evidence fallback"
+    ]
+  },
+  "http_cases": 10,
+  "current_selected_paths_verified": 40,
+  "relation_checks": 120,
+  "live_agent_requests": 2,
+  "live_agent_checks": [
+    {
+      "case": "agent-default-path",
+      "tools": [
+        "read_graph_result"
+      ],
+      "error": null
+    },
+    {
+      "case": "agent-locate-node",
+      "tools": [
+        "inspect_knowledge_graph"
+      ],
+      "error": null
+    }
+  ],
+  "independent_verification": {
+    "status": "verified",
+    "graph_version": "b0747e97cf3f0490487a",
+    "projection_version": "9ffb43791c040d229305",
+    "verified_independent_tools": 6,
+    "verified_recommendation_paths": 18,
+    "entity_counts": {
+      "genre": 18,
+      "movie": 3662,
+      "user": 5400,
+      "user_group": 10
+    },
+    "relation_counts": {
+      "has_genre": 6142,
+      "member_of_user_group": 10602,
+      "rated": 800168
+    },
+    "heldout_exclusion": {
+      "validation": 100021,
+      "test": 100020
+    },
+    "pagerank_crosscheck": "both algorithms match independent NetworkX implementation",
+    "isolated_movies_unassigned": 367,
+    "verified_validation_feedback_records": 12648
+  },
+  "browser": "browser-verification.json",
+  "publication_sha256_unchanged": true,
+  "models_retrained": false,
+  "parameters_reselected": false,
+  "metrics_changed": false,
+  "teacher_acceptance_claimed": false,
+  "remaining_boundaries": [
+    "Static metadata lacks historical effective dates, as also disclosed in the demo.",
+    "Frozen benchmark weaknesses and unmeasured user/movie seeds remain explicitly explained.",
+    "Representative natural-language checks do not exhaust every possible prompt."
+  ],
+  "current_product_checklist": "docs/iteration3-requirements.md",
+  "superseded_display_review": "demo-display-check.json"
+}

@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "scope": "Fix misleading default graph groups and unresolved movie names, verify actual demo interactions and preserve original results",
+  "verdict": "The specific display defects are fixed and the listed current representative UI/API/Agent flows pass. Counts alone do not establish visual or algorithm quality; this is not teacher acceptance.",
+  "sources": [
+    {
+      "name": "迭代三_推荐图挖掘链接分析与知识图谱Agent.md",
+      "sha256": "ed0c535257dddef9f77c3df793e283ca8f8780012f301950e1044cd650144747"
+    },
+    {
+      "name": "引言_项目总体要求与汇报安排.md",
+      "sha256": "e255a440021493c0b4334990ac12157f779b242403f243c608965f069a0ff14c"
+    },
+    {
+      "name": "迭代三demo.mp4",
+      "sha256": "4e9bf416ad9faad755a64706a73e2e4cb4481ce5fecd3f7851025b911cb61a8a"
+    }
+  ],
+  "graph_task_id": "545e33e45594",
+  "graph_version": "b0747e97cf3f0490487a",
+  "projection_version": "9ffb43791c040d229305",
+  "current_default": {
+    "nodes": 65,
+    "relations": 506,
+    "entity_types": {
+      "user": 22,
+      "movie": 31,
+      "genre": 12
+    },
+    "scope": {
+      "hops": 2,
+      "node_limit": 65,
+      "min_rating": 1,
+      "relation_types": [
+        "has_genre",
+        "rated"
+      ],
+      "candidate_nodes_examined": 4032,
+      "include_unresolved": false,
+      "excluded_unresolved_movies": 0,
+      "node_limit_reached": true,
+      "induced_relations": 506,
+      "omitted_relations": 0,
+      "edge_limit": 2000
+    }
+  },
+  "display_metadata": {
+    "version": "3f32bbbf8daaca4b7ca2",
+    "reference": {
+      "source": "GroupLens MovieLens 1M",
+      "url": "https://files.grouplens.org/datasets/movielens/ml-1m.zip",
+      "archive_md5": "c4d9eecfca2ab87c1945afe126590906",
+      "archive_sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+      "movies_sha256": "0140fc2356357c1a851d0f52e893a1e4d3696df632c4141cea8d5bc3d621f0b9",
+      "course_movies_sha256": "e256099e0a8f2d7cdc4b97ac94864c5f05795b929a97b045516ac86303931e18",
+      "usage": "local noncommercial research; reference dataset and resolution data are not redistributed",
+      "citation": "Harper and Konstan (2015), The MovieLens Datasets: History and Context, DOI 10.1145/2827872"
+    },
+    "resolved_training_movie_names": 96,
+    "changed_display_labels": 41,
+    "unresolved_training_movies": [],
+    "raw_metadata_and_conflict_flags_preserved": true,
+    "applies_to": "display names and years only",
+    "movie296": {
+      "display": "Pulp Fiction (1994)",
+      "raw": "LÃ©on / AmÃ©lie (1994)"
+    }
+  },
+  "api_checks": {
+    "passed": true,
+    "metadata_version": "3f32bbbf8daaca4b7ca2",
+    "default_nodes": 65,
+    "default_relations": 506,
+    "default_types": [
+      "genre",
+      "movie",
+      "user"
+    ],
+    "movie296_display_title": "Pulp Fiction (1994)",
+    "original_title_preserved": "LÃ©on / AmÃ©lie (1994)",
+    "resolved_movies": 96,
+    "changed_labels": 41,
+    "tasks": {
+      "recommendation": {
+        "status": "completed",
+        "query_id": "d5b83d3ae798f69ad7c80578",
+        "algorithms": [
+          "content",
+          "item_item"
+        ]
+      },
+      "community": {
+        "status": "completed",
+        "query_id": "210696b2e52101bf17a1c4c4",
+        "algorithms": [
+          "kmeans",
+          "agglomerative"
+        ]
+      },
+      "link_analysis": {
+        "status": "completed",
+        "query_id": "4416dead8b48b766e8b564f3",
+        "algorithms": [
+          "pagerank",
+          "topic_pagerank"
+        ]
+      }
+    }
+  },
+  "live_agent_this_round": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "node296",
+        "passed": true,
+        "status": "complete",
+        "tools": [
+          "inspect_knowledge_graph"
+        ],
+        "seconds": 3.235
+      },
+      {
+        "case": "links",
+        "passed": true,
+        "status": "complete",
+        "tools": [
+          "get_graph_status",
+          "inspect_knowledge_graph",
+          "analyze_movie_links"
+        ],
+        "seconds": 7.162
+      }
+    ]
+  },
+  "regression": {
+    "python": 109,
+    "node": 39,
+    "failures": 0,
+    "logs": [
+      "runs/graph-presentation-fix-20261202/backend-tests.log",
+      "runs/graph-presentation-fix-20261202/frontend-tests.log"
+    ]
+  },
+  "browser": {
+    "engine": "Edge",
+    "default_nodes": 65,
+    "default_edges": 506,
+    "default_derived_groups": 0,
+    "default_movie_pending_labels": 0,
+    "optional_group_labels": [
+      "KMeans用户群0",
+      "Ward用户群0"
+    ],
+    "optional_group_provenance_visible": true,
+    "movie296_detail": {
+      "title": "Pulp Fiction (1994)",
+      "year": 1994,
+      "genres": [
+        "Crime",
+        "Drama"
+      ],
+      "incident_relations": 1806,
+      "reference_version": "3f32bbbf8daaca4b7ca2",
+      "raw_source_and_T1_visible": true
+    },
+    "search_race_reproduced_and_fixed": true,
+    "search_race_validation": "Toggle derived group filter, immediately select movie and enter Pulp Fiction; pending browse preserves new input/type; keyboard selects and locates movie:296",
+    "ordinary_cards_and_presentation_name_consistency": true,
+    "presentation_stages_checked": [
+      "knowledge_graph",
+      "recommendation",
+      "community",
+      "link_analysis"
+    ],
+    "recommendation_top_n": [
+      10,
+      10
+    ],
+    "fargo_default_path": [
+      "user:635",
+      "movie:296",
+      "user:640",
+      "movie:608"
+    ],
+    "community_default_nodes": [
+      20,
+      20
+    ],
+    "community_expanded": {
+      "nodes": 40,
+      "edges": 387
+    },
+    "link_top_n": [
+      10,
+      10
+    ],
+    "zoom_viewbox": "0 0 960 352",
+    "reset_viewbox": "0 0 1200 440",
+    "sessions_preserved": [
+      "迭代二 · 分类、聚类与降维",
+      "迭代三 · 推荐、社区与链接分析"
+    ],
+    "iteration3_messages": 18,
+    "iteration3_cards": 9,
+    "prior_browser_evidence_not_rerun_this_round": [
+      "pan gesture and rating relation details: docs/evidence/presentation/demo-display-check.json"
+    ]
+  },
+  "svg_export": {
+    "source": "real browser export",
+    "path": "runs/graph-presentation-fix-20261202/knowledge-graph.svg",
+    "nodes": 65,
+    "relations": 506,
+    "width": "1200",
+    "height": "440",
+    "sha256": "bc163f522c08919d345eba9c3c06cbd6731f90ecac0365f0aa718492118122ec",
+    "bytes": 725508,
+    "movie296_name": "Pulp Fiction (1994)",
+    "default_has_unverified_or_group_labels": false
+  },
+  "preview": {
+    "path": "runs/graph-presentation-fix-20261202/knowledge-graph-preview.png",
+    "width": 1400,
+    "height": 513,
+    "source": "sharp rasterization of actual browser SVG export, visually inspected"
+  },
+  "published_files_sha256_unchanged": 87,
+  "new_published_files": [],
+  "models_retrained": false,
+  "parameters_reselected": false,
+  "rankings_or_scores_changed": false,
+  "original_cleaning_quality_report_changed": false,
+  "known_boundaries": [
+    "Reference resolves movie display names; it does not establish historical validity of all static properties at T1.",
+    "User demographic conflicts are unchanged.",
+    "Content/Ward/global PageRank retain documented baseline weaknesses.",
+    "Two new live Agent requests and representative UI flows were checked, not every possible question or parameter.",
+    "Reference archive and generated resolution data remain local under ignored runs and are not redistributed."
+  ],
+  "raw_evidence_directory": "runs/graph-presentation-fix-20261202/"
+}
