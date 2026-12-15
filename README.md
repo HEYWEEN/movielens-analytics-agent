@@ -1,5 +1,15 @@
 # MovieLens Analytics Agent
 
+## 迭代四 · 接手任务 2 从这里开始
+
+1. 按[环境安装与离线自检](docs/iteration4.md#1-从干净的仓库开始)准备课程数据，运行任务 1 验证环境。无需 API Key。
+2. 在 [pca.py](movielens_agent/iteration4/pca.py) 实现单类 PCA 评估。全局划分、返回字段和验收数字见 [PCA 交接](docs/iteration4.md#2-pca-交接)。
+3. 使用同一个 [实验入口](iteration4.py) 跑专项和批量，按[正式对照说明](docs/iteration4.md#3-正式对照)保存模型用量和轨迹。
+
+任务 1 已有[十类随机森林实测结果](docs/iteration4-classification.md)。程序将离线联调和真实模型用量分开记录。
+
+## 项目概览
+
 以 MovieLens 1M 为基础，逐轮建设可追溯的数据治理与分析 Agent。当前已实现**迭代一数据治理**和**迭代二分类、聚类、降维**：先校验和清洗课程数据，再用清洗数据训练六个独立算法工具，在网页中发起分析、查看真实报告、二维坐标和证据，并通过 DeepSeek 围绕已发布结果对话。迭代三已加入训练期知识图谱、内容推荐 / Item-Item、电影图 KMeans / Ward 社区和 PageRank / 主题 PageRank；构建、版本校验、独立工具、结果证据与页面查询均有实现，详见 [迭代三实验记录](docs/iteration3-experiment.md)。
 
 迭代二对话使用 DeepSeek tool calling：用户直接输入自然语言，模型根据目标发现已有任务、连续调用已登记工具，再解释实际结果。普通问候、方法讨论和澄清问题可以直接对话，查询整体报告不要求填写用户 ID。实际预测、指标和版本来自分析产物；未配置密钥、缺少模型或版本校验失败时会明确返回不可用。迭代一原有的 `/api/chat` 规则入口仍可单独使用。`pipeline.py` 是清洗和五维评分规则的唯一实现；本地模式与 Hadoop 模式调用同一套规则。Hadoop 模式使用三个独立作业，当前为单机 Hadoop / 单 reducer，尚未验证多节点扩展。

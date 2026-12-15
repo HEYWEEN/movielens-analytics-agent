@@ -1,0 +1,8 @@
+# Python 3.11+; experiment environment shared by tasks 1 and 2.
+-r requirements-analysis.txt
+numpy==2.4.4
+scipy==1.17.1
+scikit-learn==1.9.0
+joblib==1.5.3
+threadpoolctl==3.6.0
+python-dotenv==1.2.2

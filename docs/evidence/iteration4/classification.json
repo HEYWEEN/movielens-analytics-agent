@@ -1,0 +1,388 @@
+{
+  "experiment": "check",
+  "source": {
+    "task_id": "2b0a70a0d7d4",
+    "raw_data_version": "04a56a90fa50af01",
+    "clean_data_version": "8891cc6d797569c0",
+    "rule_version": "ml1m-rules-v4",
+    "time_boundaries": {
+      "T1": 975768738,
+      "T2": 978133414,
+      "T1_utc": "2000-12-02T14:52:18+00:00",
+      "T2_utc": "2000-12-29T23:43:34+00:00"
+    }
+  },
+  "python": "3.14.3",
+  "sklearn": "1.9.0",
+  "numpy": "2.4.4",
+  "code": {
+    "iteration4.py": "c8bcb890cf68112fa7b5d5df81a8e7328b2fb5c407df734094b1fd2fcf2400e7",
+    "movielens_agent/iteration4/classification.py": "58fc00136cfec7c0e8cc7bfa27a54bb764e146428a63bbb2ba920f41c87eade9",
+    "movielens_agent/iteration4/__init__.py": "d16c5c5e04017d684e32a4b810b70059e1325ea8058fb4f308ab491befa66f2b",
+    "movielens_agent/iteration4/harness.py": "83e6ad38e70266da8ceb4d6b8b13e1294ee038e951b043158770c4fe9739984a",
+    "movielens_agent/iteration4/ptc.py": "1825c32f064d17cd0515d442058e1abdd7476d1b3db622cd331a8e3be1dffbbc",
+    "movielens_agent/iteration4/bridge.ts": "d82818c6d3c7801f5e68a9313400b832e6915a4acfdbb254d9f9e87b5fe910f8",
+    "movielens_agent/core/deepseek_client.py": "6cce24936af8fdc3da1b88724207dcf3b755e6310f796f30d7b5ce8ca7990501",
+    "movielens_agent/analysis/common.py": "c8eca4e63cb89de178fdbef6e5b9e8f306d34dd72cfb0e889739282883280a2c"
+  },
+  "action_consistent": true,
+  "prompts": {
+    "1.1": "对 Action 电影进行一次独立口碑分类。用早期评分均值、次数、标准差和发行年份训练随机森林，预测后期平均评分是否达到 4.0。列出样本与标签分布、训练和测试电影数、Accuracy、Precision、Recall、F1 和混淆矩阵。结合检出、误报、漏报数及特征重要性简析表现。",
+    "1.2": "按 Action、Adventure、Animation、Comedy、Crime、Drama、Horror、Romance、Sci-Fi、Thriller 的顺序逐类独立完成口碑分类，每类一次。统一用早期评分均值、次数、标准差和发行年份训练随机森林，预测后期平均评分是否达到 4.0。每类一行列出样本与标签分布、训练和测试电影数、四项指标与混淆矩阵。按有效类型等权平均 Accuracy、Precision、Recall、F1，使用舍入前数值计算。结合测试正类数和误判情况解释两处类型差异，保留异常类型和原因。"
+  },
+  "action_importance": {
+    "early_mean": 0.6913533179986298,
+    "early_count": 0.18496070168034917,
+    "early_std": 0.0764314191103163,
+    "release_year": 0.04725456121070474
+  },
+  "forest": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "class_weight": null,
+    "criterion": "gini",
+    "max_depth": null,
+    "max_features": "sqrt",
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 300,
+    "n_jobs": 1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "comparison": {
+    "1.1": {
+      "modes": {
+        "standard": {
+          "status": "completed",
+          "business_calls": 1,
+          "model_requests": 0,
+          "returned_chars": 1970,
+          "usage": null,
+          "problems": []
+        },
+        "ptc": {
+          "status": "completed",
+          "business_calls": 1,
+          "model_requests": 0,
+          "returned_chars": 308,
+          "usage": null,
+          "problems": []
+        }
+      },
+      "savings_percent": null,
+      "different_genres": []
+    },
+    "1.2": {
+      "modes": {
+        "standard": {
+          "status": "completed",
+          "business_calls": 10,
+          "model_requests": 0,
+          "returned_chars": 20378,
+          "usage": null,
+          "problems": []
+        },
+        "ptc": {
+          "status": "completed",
+          "business_calls": 10,
+          "model_requests": 0,
+          "returned_chars": 2924,
+          "usage": null,
+          "problems": []
+        }
+      },
+      "savings_percent": null,
+      "different_genres": []
+    }
+  },
+  "classification": {
+    "rows": [
+      {
+        "genre": "Action",
+        "n": 490,
+        "negative": 451,
+        "positive": 39,
+        "status": "ok",
+        "train_n": 392,
+        "test_n": 98,
+        "test_positive": 8,
+        "accuracy": 0.9489795918367347,
+        "precision": 0.7142857142857143,
+        "recall": 0.625,
+        "f1": 0.6666666666666666,
+        "confusion_matrix": [
+          [
+            88,
+            2
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.6913533179986298
+      },
+      {
+        "genre": "Adventure",
+        "n": 278,
+        "negative": 258,
+        "positive": 20,
+        "status": "ok",
+        "train_n": 222,
+        "test_n": 56,
+        "test_positive": 4,
+        "accuracy": 0.9821428571428571,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571428571428571,
+        "confusion_matrix": [
+          [
+            52,
+            0
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.7194530119265568
+      },
+      {
+        "genre": "Animation",
+        "n": 105,
+        "negative": 94,
+        "positive": 11,
+        "status": "ok",
+        "train_n": 84,
+        "test_n": 21,
+        "test_positive": 2,
+        "accuracy": 0.9047619047619048,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5,
+        "confusion_matrix": [
+          [
+            18,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.750594006567466
+      },
+      {
+        "genre": "Comedy",
+        "n": 1136,
+        "negative": 1034,
+        "positive": 102,
+        "status": "ok",
+        "train_n": 908,
+        "test_n": 228,
+        "test_positive": 20,
+        "accuracy": 0.9473684210526315,
+        "precision": 0.7222222222222222,
+        "recall": 0.65,
+        "f1": 0.6842105263157895,
+        "confusion_matrix": [
+          [
+            203,
+            5
+          ],
+          [
+            7,
+            13
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.5471310489554502
+      },
+      {
+        "genre": "Crime",
+        "n": 196,
+        "negative": 167,
+        "positive": 29,
+        "status": "ok",
+        "train_n": 156,
+        "test_n": 40,
+        "test_positive": 6,
+        "accuracy": 0.925,
+        "precision": 0.7142857142857143,
+        "recall": 0.8333333333333334,
+        "f1": 0.7692307692307693,
+        "confusion_matrix": [
+          [
+            32,
+            2
+          ],
+          [
+            1,
+            5
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.6050888738303288
+      },
+      {
+        "genre": "Drama",
+        "n": 1429,
+        "negative": 1203,
+        "positive": 226,
+        "status": "ok",
+        "train_n": 1143,
+        "test_n": 286,
+        "test_positive": 45,
+        "accuracy": 0.8951048951048951,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666,
+        "confusion_matrix": [
+          [
+            226,
+            15
+          ],
+          [
+            15,
+            30
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.4997680091196498
+      },
+      {
+        "genre": "Horror",
+        "n": 336,
+        "negative": 325,
+        "positive": 11,
+        "status": "ok",
+        "train_n": 268,
+        "test_n": 68,
+        "test_positive": 2,
+        "accuracy": 0.9705882352941176,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "confusion_matrix": [
+          [
+            66,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.5343458971511551
+      },
+      {
+        "genre": "Romance",
+        "n": 455,
+        "negative": 404,
+        "positive": 51,
+        "status": "ok",
+        "train_n": 364,
+        "test_n": 91,
+        "test_positive": 10,
+        "accuracy": 0.978021978021978,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "confusion_matrix": [
+          [
+            81,
+            0
+          ],
+          [
+            2,
+            8
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.5329781080289584
+      },
+      {
+        "genre": "Sci-Fi",
+        "n": 272,
+        "negative": 251,
+        "positive": 21,
+        "status": "ok",
+        "train_n": 217,
+        "test_n": 55,
+        "test_positive": 4,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [
+          [
+            51,
+            0
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.6552862815807715
+      },
+      {
+        "genre": "Thriller",
+        "n": 471,
+        "negative": 418,
+        "positive": 53,
+        "status": "ok",
+        "train_n": 376,
+        "test_n": 95,
+        "test_positive": 11,
+        "accuracy": 0.9789473684210527,
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1": 0.9,
+        "confusion_matrix": [
+          [
+            84,
+            0
+          ],
+          [
+            2,
+            9
+          ]
+        ],
+        "top_feature": "early_mean",
+        "top_weight": 0.6401226321126425
+      }
+    ],
+    "means": {
+      "accuracy": 0.9530915251636172,
+      "precision": 0.7317460317460317,
+      "recall": 0.6643181818181818,
+      "f1": 0.6932806374911638
+    }
+  },
+  "prediction_digests": {
+    "Action": "a08ccb6d617161ceba9a451fedd95769305b7e35b6aed92c6c0a71a08b2e8d34",
+    "Adventure": "ed9fc5bfc6f0da72ac42be5a6f12826293f90b331734ecd8a18311485de422aa",
+    "Animation": "d44c63a66bc0493515bcedbf2f030a14c6d96919aeb0768dd25b0cd6a2dbd403",
+    "Comedy": "b621e5386c7e86bc836fce718241d693be6eb574c55b42cea89b3330605d73fe",
+    "Crime": "830129bc8ae8e4865b2abead5336e1339255a211d47ccff2d65200fa3fef60dd",
+    "Drama": "59ad47ca889bf08a5e179467926c07bfd1076c7624a829bb6fa3643c2bf69746",
+    "Horror": "08e99a01bdb198dedbbcc46f4d5815b0eb49ab444b845fb312a072884295d407",
+    "Romance": "538e060765c88d6058ef3fff4e00dc2368823bac53c09211ee9ecccb6abfddac",
+    "Sci-Fi": "90060e790dfd11269cf31708598d667c30fe96b33d6a7d6a3b43f8ed54e20ae9",
+    "Thriller": "1bb446880bf0225a52a4f18dfa155e07d9279ce0d59c07dc9b1ebee12561cb51"
+  }
+}

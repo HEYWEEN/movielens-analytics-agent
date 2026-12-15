@@ -125,7 +125,7 @@ def _stream_completion(response, model, on_delta):
             "finish_reason": finish_reason, "usage": usage}
 
 
-def complete(messages, tools=None, on_delta=None):
+def complete(messages, tools=None, on_delta=None, *, max_tokens=1200, timeout=60):
     """Return a completion; optionally forward real provider text deltas."""
     api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
     if not api_key:
@@ -135,7 +135,7 @@ def complete(messages, tools=None, on_delta=None):
     streaming = on_delta is not None
     payload = {"model": model, "messages": messages, "stream": streaming,
                "thinking": {"type": "disabled"}, "temperature": 0.2,
-               "max_tokens": 1200}
+               "max_tokens": max_tokens}
     if streaming:
         payload["stream_options"] = {"include_usage": True}
     if tools:
@@ -148,7 +148,7 @@ def complete(messages, tools=None, on_delta=None):
         "Accept": "text/event-stream" if streaming else "application/json",
     }, method="POST")
     try:
-        with urlopen(request, timeout=60) as response:
+        with urlopen(request, timeout=timeout) as response:
             if streaming:
                 return _stream_completion(response, model, on_delta)
             result = json.load(response)
