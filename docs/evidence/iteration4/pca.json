@@ -1,0 +1,373 @@
+{
+  "experiment": "live",
+  "source": {
+    "task_id": "dbca92031417",
+    "raw_data_version": "04a56a90fa50af01",
+    "clean_data_version": "8891cc6d797569c0",
+    "rule_version": "ml1m-rules-v4",
+    "time_boundaries": {
+      "T1": 975768738,
+      "T2": 978133414,
+      "T1_utc": "2000-12-02T14:52:18+00:00",
+      "T2_utc": "2000-12-29T23:43:34+00:00"
+    }
+  },
+  "settings": {
+    "model": "deepseek-flash",
+    "temperature": 0.2,
+    "thinking": "disabled",
+    "max_tokens": 8192
+  },
+  "python": "3.14.6",
+  "sklearn": "1.9.1",
+  "numpy": "2.5.4",
+  "code": {
+    "iteration4.py": "c8bcb890cf68112fa7b5d5df81a8e7328b2fb5c407df734094b1fd2fcf2400e7",
+    "movielens_agent/iteration4/pca.py": "cf8ced12074bece97ea698dcad85bdba65ae1ffe36044e40ab0be5f46b471cf0",
+    "movielens_agent/iteration4/__init__.py": "d16c5c5e04017d684e32a4b810b70059e1325ea8058fb4f308ab491befa66f2b",
+    "movielens_agent/iteration4/harness.py": "3abf1b5e703ca5d5d021976e45ae37a582711bb838d3386992f5fe015c593365",
+    "movielens_agent/iteration4/ptc.py": "1825c32f064d17cd0515d442058e1abdd7476d1b3db622cd331a8e3be1dffbbc",
+    "movielens_agent/iteration4/bridge.ts": "d719ef14fd39d7917d6363bcf33a142ce7993255cf31fc1db45b0ea4d0e7a7e0",
+    "movielens_agent/core/deepseek_client.py": "6cce24936af8fdc3da1b88724207dcf3b755e6310f796f30d7b5ce8ca7990501",
+    "movielens_agent/analysis/common.py": "c8eca4e63cb89de178fdbef6e5b9e8f306d34dd72cfb0e889739282883280a2c"
+  },
+  "action_consistent": true,
+  "prompts": {
+    "2.1": "对 Action 偏好用户完成一次 PCA 降维与近邻验收评估。评估 2、4、6、8、10、12 六个候选维数并自动选维，汇总拟合/验证/测试三组人数、推荐维数、压缩比例、全测试集近邻保留率、重构 RMSE、验收状态，以及抽查人数、回退候选数、最差抽查用户及其保留数。分析中区分全测试集指标与抽查统计。",
+    "2.2": "按 Action、Adventure、Animation、Comedy、Crime、Drama、Horror、Romance、Sci-Fi、Thriller 的顺序逐类独立调用 PCA 评估工具，每类一次。每类一行列出三组人数、推荐维数、压缩比例、测试保留率、重构 RMSE、验收状态、回退候选数、抽查人数、最差用户及其保留数，保留异常类型和原因。结合压缩比例、保留率与回退候选数，简析不同类型用户的降维表现差异。"
+  },
+  "profile_spec": {
+    "t1": 975768738,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Animation",
+      "Children's",
+      "Comedy",
+      "Crime",
+      "Documentary",
+      "Drama",
+      "Fantasy",
+      "Film-Noir",
+      "Horror",
+      "Musical",
+      "Mystery",
+      "Romance",
+      "Sci-Fi",
+      "Thriller",
+      "War",
+      "Western"
+    ],
+    "min_ratings": 20,
+    "high_rating_threshold": 4,
+    "normalization": "genre_high_count / sum_of_genre_high_counts",
+    "standardize_per_feature": false,
+    "eligible_users": 5299
+  },
+  "global_split_counts": {
+    "fit": 3391,
+    "val": 848,
+    "test": 1060
+  },
+  "action_candidates": {
+    "genre": "Action",
+    "selected_dimensions": 10,
+    "selection_reason": "选择最小达标维数 10（累计解释方差比 0.9619 >= 0.80，验证近邻保留率 0.8319 >= 0.80）",
+    "candidates": [
+      {
+        "dimensions": 2,
+        "status": "ok",
+        "explained_variance_ratio": 0.5988503382495197,
+        "val_retention": 0.13451612903225807,
+        "val_rmse": 0.027858950060409234,
+        "meets_criteria": false
+      },
+      {
+        "dimensions": 4,
+        "status": "ok",
+        "explained_variance_ratio": 0.7574815049403512,
+        "val_retention": 0.3746774193548387,
+        "val_rmse": 0.021205013512460767,
+        "meets_criteria": false
+      },
+      {
+        "dimensions": 6,
+        "status": "ok",
+        "explained_variance_ratio": 0.8561712256848911,
+        "val_retention": 0.5548387096774193,
+        "val_rmse": 0.016016534797895606,
+        "meets_criteria": false
+      },
+      {
+        "dimensions": 8,
+        "status": "ok",
+        "explained_variance_ratio": 0.9203820329208686,
+        "val_retention": 0.7033870967741935,
+        "val_rmse": 0.011602778921582462,
+        "meets_criteria": false
+      },
+      {
+        "dimensions": 10,
+        "status": "ok",
+        "explained_variance_ratio": 0.9618537120863586,
+        "val_retention": 0.8319354838709678,
+        "val_rmse": 0.007905984171168728,
+        "meets_criteria": true
+      },
+      {
+        "dimensions": 12,
+        "status": "ok",
+        "explained_variance_ratio": 0.9793497832594363,
+        "val_retention": 0.8893548387096774,
+        "val_rmse": 0.006129651840928304,
+        "meets_criteria": true
+      }
+    ]
+  },
+  "action_audit_summary": {
+    "test_n": 751,
+    "audit_n": 32,
+    "fallback_threshold": 8,
+    "fallback_n": 5,
+    "audit_mean_retention": 0.859375,
+    "worst_user": 4841,
+    "worst_kept": 6
+  },
+  "comparison": {
+    "2.1": {
+      "modes": {
+        "standard": {
+          "status": "completed",
+          "business_calls": 1,
+          "model_requests": 2,
+          "returned_chars": 8882,
+          "usage": {
+            "prompt_tokens": 4787,
+            "completion_tokens": 377,
+            "total_tokens": 5164
+          },
+          "problems": []
+        },
+        "ptc": {
+          "status": "completed",
+          "business_calls": 1,
+          "model_requests": 2,
+          "returned_chars": 265,
+          "usage": {
+            "prompt_tokens": 1296,
+            "completion_tokens": 432,
+            "total_tokens": 1728
+          },
+          "problems": []
+        }
+      },
+      "savings_percent": 66.53756777691711,
+      "different_genres": [],
+      "models": [
+        "deepseek-flash"
+      ]
+    },
+    "2.2": {
+      "modes": {
+        "standard": {
+          "status": "completed",
+          "business_calls": 10,
+          "model_requests": 2,
+          "returned_chars": 88866,
+          "usage": {
+            "prompt_tokens": 38840,
+            "completion_tokens": 2209,
+            "total_tokens": 41049
+          },
+          "problems": []
+        },
+        "ptc": {
+          "status": "completed",
+          "business_calls": 10,
+          "model_requests": 2,
+          "returned_chars": 2651,
+          "usage": {
+            "prompt_tokens": 2258,
+            "completion_tokens": 1510,
+            "total_tokens": 3768
+          },
+          "problems": []
+        }
+      },
+      "savings_percent": 90.82072644887818,
+      "different_genres": [],
+      "models": [
+        "deepseek-flash"
+      ]
+    }
+  },
+  "ptc_programs": {
+    "2.1": "const genres: string[] = [\"Action\"];\nconst rows: any[] = [];\nfor (const genre of genres) {\n  const report = await evaluate(genre);\n  rows.push(report.summary);\n}\nreturn rows;",
+    "2.2": "const genres = [\"Action\",\"Adventure\",\"Animation\",\"Comedy\",\"Crime\",\"Drama\",\"Horror\",\"Romance\",\"Sci-Fi\",\"Thriller\"];\nconst rows = [];\nfor (const genre of genres) {\n  const report = await evaluate(genre);\n  rows.push(report.summary);\n}\nreturn rows;"
+  },
+  "pca": {
+    "rows": [
+      {
+        "genre": "Action",
+        "status": "ok",
+        "fit_n": 2578,
+        "val_n": 620,
+        "test_n": 751,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.818375499334221,
+        "test_rmse": 0.008636170820153555,
+        "verdict": "通过",
+        "fallback_n": 5,
+        "audit_n": 32,
+        "worst_user": 4841,
+        "worst_kept": 6
+      },
+      {
+        "genre": "Adventure",
+        "status": "ok",
+        "fit_n": 1939,
+        "val_n": 474,
+        "test_n": 589,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8393887945670628,
+        "test_rmse": 0.008647949309817589,
+        "verdict": "通过",
+        "fallback_n": 3,
+        "audit_n": 32,
+        "worst_user": 3197,
+        "worst_kept": 4
+      },
+      {
+        "genre": "Animation",
+        "status": "ok",
+        "fit_n": 878,
+        "val_n": 218,
+        "test_n": 264,
+        "dimensions": 8,
+        "compression": 0.5555555555555556,
+        "test_retention": 0.7920454545454546,
+        "test_rmse": 0.009364964452880752,
+        "verdict": "需复核",
+        "fallback_n": 8,
+        "audit_n": 32,
+        "worst_user": 2837,
+        "worst_kept": 6
+      },
+      {
+        "genre": "Comedy",
+        "status": "ok",
+        "fit_n": 2937,
+        "val_n": 734,
+        "test_n": 909,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8069306930693071,
+        "test_rmse": 0.010416000699108342,
+        "verdict": "通过",
+        "fallback_n": 9,
+        "audit_n": 32,
+        "worst_user": 1011,
+        "worst_kept": 3
+      },
+      {
+        "genre": "Crime",
+        "status": "ok",
+        "fit_n": 1675,
+        "val_n": 398,
+        "test_n": 506,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8377470355731225,
+        "test_rmse": 0.008120224525373674,
+        "verdict": "通过",
+        "fallback_n": 6,
+        "audit_n": 32,
+        "worst_user": 3653,
+        "worst_kept": 6
+      },
+      {
+        "genre": "Drama",
+        "status": "ok",
+        "fit_n": 3126,
+        "val_n": 776,
+        "test_n": 962,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8032224532224532,
+        "test_rmse": 0.01100878236495721,
+        "verdict": "通过",
+        "fallback_n": 8,
+        "audit_n": 32,
+        "worst_user": 3743,
+        "worst_kept": 4
+      },
+      {
+        "genre": "Horror",
+        "status": "ok",
+        "fit_n": 1045,
+        "val_n": 247,
+        "test_n": 319,
+        "dimensions": 8,
+        "compression": 0.5555555555555556,
+        "test_retention": 0.8106583072100314,
+        "test_rmse": 0.009441124166066758,
+        "verdict": "通过",
+        "fallback_n": 6,
+        "audit_n": 32,
+        "worst_user": 1641,
+        "worst_kept": 6
+      },
+      {
+        "genre": "Romance",
+        "status": "ok",
+        "fit_n": 2133,
+        "val_n": 521,
+        "test_n": 643,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8349922239502334,
+        "test_rmse": 0.00855927052923204,
+        "verdict": "通过",
+        "fallback_n": 7,
+        "audit_n": 32,
+        "worst_user": 5408,
+        "worst_kept": 5
+      },
+      {
+        "genre": "Sci-Fi",
+        "status": "ok",
+        "fit_n": 2032,
+        "val_n": 489,
+        "test_n": 624,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8331730769230771,
+        "test_rmse": 0.00807254281580262,
+        "verdict": "通过",
+        "fallback_n": 5,
+        "audit_n": 32,
+        "worst_user": 3208,
+        "worst_kept": 6
+      },
+      {
+        "genre": "Thriller",
+        "status": "ok",
+        "fit_n": 2487,
+        "val_n": 628,
+        "test_n": 768,
+        "dimensions": 10,
+        "compression": 0.4444444444444444,
+        "test_retention": 0.8259114583333335,
+        "test_rmse": 0.009283464543131953,
+        "verdict": "通过",
+        "fallback_n": 9,
+        "audit_n": 32,
+        "worst_user": 783,
+        "worst_kept": 6
+      }
+    ],
+    "means": {}
+  }
+}

@@ -24,7 +24,7 @@ async function evaluate(genre: string) {
 
 try {
   const { code, genres } = (await input.next()).value;
-  const source = "export default async function(evaluate, genres) {\n" + code + "\n}";
+  const source = "export default async function(evaluate, genres) {\n{\n" + code + "\n}\n}";
   const program = await import("data:application/typescript," + encodeURIComponent(source));
   const rows = await program.default(evaluate, genres);
   send({ rows });

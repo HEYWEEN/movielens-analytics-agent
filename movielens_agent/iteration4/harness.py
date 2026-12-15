@@ -55,8 +55,16 @@ def matches(actual, expected):
 
 
 def check_answer(answer, table):
+    if isinstance(answer, str):
+        text = answer.strip()
+        if text.startswith("```") and text.endswith("```"):
+            lines = text.splitlines()
+            if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].strip() == "```":
+                text = "\n".join(lines[1:-1]).strip()
+    else:
+        text = answer
     try:
-        value = json.loads(answer)
+        value = json.loads(text)
     except (TypeError, ValueError):
         return ["最终回答不是合法 JSON"]
     if not isinstance(value, dict):
