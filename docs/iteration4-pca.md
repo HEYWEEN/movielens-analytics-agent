@@ -81,3 +81,22 @@
 ### 2.2
 
 > 按 Action、Adventure、Animation、Comedy、Crime、Drama、Horror、Romance、Sci-Fi、Thriller 的顺序逐类独立调用 PCA 评估工具，每类一次。每类一行列出三组人数、推荐维数、压缩比例、测试保留率、重构 RMSE、验收状态、回退候选数、抽查人数、最差用户及其保留数，保留异常类型和原因。结合压缩比例、保留率与回退候选数，简析不同类型用户的降维表现差异。
+
+## 附加探索：DeepSeek Harness 执行轨迹对照（任务 2.2）
+
+在官方 **DeepSeek Harness（`0.3.0-rc.4`，模型 `DeepSeek-V4.1-Flash`）** 中开启代码工作视图 / Trajectory 视图，对任务 2.2 分别运行 Standard mode 与 PTC mode，留存四张实测截图：
+
+- 标准模式上下文与轨迹：[dsh-2.2-standard-context.png](evidence/iteration4/dsh-2.2-standard-context.png)、[dsh-2.2-standard-trajectory.png](evidence/iteration4/dsh-2.2-standard-trajectory.png)
+- PTC 模式上下文与轨迹：[dsh-2.2-ptc-context.png](evidence/iteration4/dsh-2.2-ptc-context.png)、[dsh-2.2-ptc-trajectory.png](evidence/iteration4/dsh-2.2-ptc-trajectory.png)
+
+| 指标 | Standard mode | PTC mode | 观察与解读 |
+|---|---:|---:|---|
+| 耗时 / 步数 | 1m 21s / 20 steps | 56s / 22 steps | PTC 执行更快 |
+| 最终上下文占用 | ~67.6K / 1M（6%） | ~70.5K / 1M（7%） | 两者接近（印证作业题干中“有时接近、有时反超”的现象） |
+| ├ System prompt | ~5.8K | ~19.4K | PTC 含代码编排规范，系统提示词多约 13.6K 固定开销 |
+| ├ Tool definitions | ~9.4K | ~1.2K | PTC 仅暴露统一 `run_code` 入口，工具定义减少约 8.2K |
+| └ Messages | ~41.1K | ~37.7K | PTC 通过 `run_code` 内嵌套 `SUBTOOL` 合并操作并压缩回传 |
+| 累计 Usage（含缓存） | 918K tok（Cache hit 95%） | 1.1M tok（Cache hit 95%） | 十类业务结果与自研 Harness 一致 |
+
+**与自研 Harness 的机制对照**：在受控单类工具接口的自研 Harness 中，标准模式被迫将 10 份完整报告（88,866 字符）全部回传上下文，PTC 凭借代码循环与摘要过滤节省了 **90.82%**；而在具备通用 `bash` 工具的 DeepSeek Harness 中，标准模式也能通过编写 Python 脚本一次跑完 10 类并只打印摘要，削弱了逐次大报文回传差异，此时 PTC 省下的工具定义（-8.2K）与消息（-3.4K）略低于系统提示词固定成本（+13.6K），最终上下文略高于标准模式。
+
