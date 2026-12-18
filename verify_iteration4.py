@@ -45,9 +45,24 @@ def verify_movies(folder, summary):
     require((folder / "forest.joblib").stat().st_size > 0, f"{folder}: 缺少模型")
 
 
-def verify_run(directory, source=None):
+def audit_model_means(answer, table):
+    """Keep the original numeric answers, including incorrect values, for the error analysis."""
+    require(check_answer(answer, table) == ["平均指标不符"], "回答错误不限于均值，不能单独复核均值")
+    text = answer.strip()
+    if text.startswith("```"):
+        text = "\n".join(text.splitlines()[1:-1])
+    means = json.loads(text).get("means")
+    require(isinstance(means, dict) and means.keys() == table["means"].keys()
+            and all(type(v) in (float, int) and np.isfinite(v) for v in means.values()),
+            "模型均值字段缺失或非数值")
+    return means
+
+
+def verify_run(directory, source=None, *, audit_means=False):
     manifest = read_json(directory / "manifest.json")
-    require(manifest["status"] == "completed", "该运行未通过，检查 comparison.json 和 trace.json")
+    reviewing = audit_means and manifest["status"] == "review" and manifest["experiment"] == "live"
+    require(manifest["status"] == "completed" or reviewing, "该运行未通过，检查 comparison.json 和 trace.json")
+    model_means = {}
     if source is not None:
         verify_manifest(source)
         require(file_sha256(source / "manifest.json") == manifest["source_manifest_sha256"],
@@ -67,8 +82,10 @@ def verify_run(directory, source=None):
         for mode in modes:
             folder = directory / task / mode
             trace = read_json(folder / "trace.json")
+            mean_error = (reviewing and task == "1.2" and trace["status"] == "review"
+                          and trace["problems"] == ["平均指标不符"])
             require(trace["experiment"] == experiment and trace["mode"] == mode
-                    and trace["status"] == "completed", f"{folder}: 运行状态不符")
+                    and (trace["status"] == "completed" or mean_error), f"{folder}: 运行状态不符")
             require([event["genre"] for event in trace["calls"]] == list(genres),
                     f"{folder}: 调用次数或顺序不符")
             calls += len(genres)
@@ -89,13 +106,20 @@ def verify_run(directory, source=None):
                     and total_usage(trace["requests"]) == trace["usage"], f"{folder}: 计量不符")
             if experiment == "live":
                 require(trace["usage"] is not None, f"{folder}: 缺失用量")
-                require(not check_answer(trace["requests"][-1]["message"]["content"], table),
-                        f"{folder}: 最终回答与工具输出不符")
+                answer = trace["requests"][-1]["message"]["content"]
+                if mean_error:
+                    model_means[mode] = audit_model_means(answer, table)
+                else:
+                    require(not check_answer(answer, table), f"{folder}: 最终回答与工具输出不符")
             else:
                 require(not trace["requests"] and trace["usage"] is None, f"{folder}: 离线运行出现模型用量")
         require(not comparisons[task]["different_genres"], f"{task}: 明细不一致")
-    return {"experiment": experiment, "tasks": manifest["tasks"], "business_calls": calls,
-            "verified_files": len(manifest["artifacts"]), "source_checked": source is not None}
+    require(not reviewing or model_means, "找不到可复核的模型均值错误")
+    result = {"experiment": experiment, "tasks": manifest["tasks"], "business_calls": calls,
+              "verified_files": len(manifest["artifacts"]), "source_checked": source is not None}
+    if reviewing:
+        result.update(status="review", model_means=model_means)
+    return result
 
 
 if __name__ == "__main__":

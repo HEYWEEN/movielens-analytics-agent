@@ -1,5 +1,5 @@
 {
-  "experiment": "check",
+  "experiment": "live",
   "source": {
     "task_id": "2b0a70a0d7d4",
     "raw_data_version": "04a56a90fa50af01",
@@ -12,6 +12,12 @@
       "T2_utc": "2000-12-29T23:43:34+00:00"
     }
   },
+  "settings": {
+    "model": "deepseek-flash",
+    "temperature": 0.2,
+    "thinking": "disabled",
+    "max_tokens": 8192
+  },
   "python": "3.14.3",
   "sklearn": "1.9.0",
   "numpy": "2.4.4",
@@ -19,9 +25,9 @@
     "iteration4.py": "c8bcb890cf68112fa7b5d5df81a8e7328b2fb5c407df734094b1fd2fcf2400e7",
     "movielens_agent/iteration4/classification.py": "58fc00136cfec7c0e8cc7bfa27a54bb764e146428a63bbb2ba920f41c87eade9",
     "movielens_agent/iteration4/__init__.py": "d16c5c5e04017d684e32a4b810b70059e1325ea8058fb4f308ab491befa66f2b",
-    "movielens_agent/iteration4/harness.py": "83e6ad38e70266da8ceb4d6b8b13e1294ee038e951b043158770c4fe9739984a",
+    "movielens_agent/iteration4/harness.py": "3abf1b5e703ca5d5d021976e45ae37a582711bb838d3386992f5fe015c593365",
     "movielens_agent/iteration4/ptc.py": "1825c32f064d17cd0515d442058e1abdd7476d1b3db622cd331a8e3be1dffbbc",
-    "movielens_agent/iteration4/bridge.ts": "d82818c6d3c7801f5e68a9313400b832e6915a4acfdbb254d9f9e87b5fe910f8",
+    "movielens_agent/iteration4/bridge.ts": "d719ef14fd39d7917d6363bcf33a142ce7993255cf31fc1db45b0ea4d0e7a7e0",
     "movielens_agent/core/deepseek_client.py": "6cce24936af8fdc3da1b88724207dcf3b755e6310f796f30d7b5ce8ca7990501",
     "movielens_agent/analysis/common.py": "c8eca4e63cb89de178fdbef6e5b9e8f306d34dd72cfb0e889739282883280a2c"
   },
@@ -63,45 +69,90 @@
         "standard": {
           "status": "completed",
           "business_calls": 1,
-          "model_requests": 0,
+          "model_requests": 2,
           "returned_chars": 1970,
-          "usage": null,
+          "usage": {
+            "prompt_tokens": 1685,
+            "completion_tokens": 440,
+            "total_tokens": 2125
+          },
           "problems": []
         },
         "ptc": {
           "status": "completed",
           "business_calls": 1,
-          "model_requests": 0,
+          "model_requests": 2,
           "returned_chars": 308,
-          "usage": null,
+          "usage": {
+            "prompt_tokens": 1254,
+            "completion_tokens": 390,
+            "total_tokens": 1644
+          },
           "problems": []
         }
       },
-      "savings_percent": null,
-      "different_genres": []
+      "savings_percent": 22.63529411764706,
+      "different_genres": [],
+      "models": [
+        "deepseek-flash"
+      ]
     },
     "1.2": {
       "modes": {
         "standard": {
-          "status": "completed",
+          "status": "review",
           "business_calls": 10,
-          "model_requests": 0,
+          "model_requests": 2,
           "returned_chars": 20378,
-          "usage": null,
-          "problems": []
+          "usage": {
+            "prompt_tokens": 8553,
+            "completion_tokens": 1824,
+            "total_tokens": 10377
+          },
+          "problems": [
+            "平均指标不符"
+          ]
         },
         "ptc": {
-          "status": "completed",
+          "status": "review",
           "business_calls": 10,
-          "model_requests": 0,
+          "model_requests": 2,
           "returned_chars": 2924,
-          "usage": null,
-          "problems": []
+          "usage": {
+            "prompt_tokens": 2330,
+            "completion_tokens": 1575,
+            "total_tokens": 3905
+          },
+          "problems": [
+            "平均指标不符"
+          ]
         }
       },
       "savings_percent": null,
-      "different_genres": []
+      "different_genres": [],
+      "models": [
+        "deepseek-flash"
+      ]
     }
+  },
+  "status": "review",
+  "model_means": {
+    "standard": {
+      "accuracy": 0.9530914285714286,
+      "precision": 0.7523809523809524,
+      "recall": 0.7053030303030303,
+      "f1": 0.6934131884131884
+    },
+    "ptc": {
+      "accuracy": 0.9531000000000001,
+      "precision": 0.8031746031746032,
+      "recall": 0.7142857142857143,
+      "f1": 0.6933333333333334
+    }
+  },
+  "ptc_programs": {
+    "1.1": "const genres = [\"Action\"];\nconst rows = [];\nfor (const genre of genres) {\n  const report = await evaluate(genre);\n  rows.push(report.summary);\n}\nreturn rows;",
+    "1.2": "const genres = [\"Action\",\"Adventure\",\"Animation\",\"Comedy\",\"Crime\",\"Drama\",\"Horror\",\"Romance\",\"Sci-Fi\",\"Thriller\"];\nconst rows = [];\nfor (const genre of genres) {\n  const report = await evaluate(genre);\n  rows.push(report.summary);\n}\nreturn rows;"
   },
   "classification": {
     "rows": [

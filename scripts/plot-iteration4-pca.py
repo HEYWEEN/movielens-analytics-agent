@@ -6,6 +6,8 @@ from pathlib import Path
 from matplotlib import pyplot as plt
 from matplotlib.ticker import PercentFormatter
 
+from iteration4_tokens import plot_tokens
+
 folder = Path(__file__).resolve().parents[1] / "docs/evidence/iteration4"
 record = json.loads((folder / "pca.json").read_text(encoding="utf-8"))
 rows = record["pca"]["rows"]
@@ -43,61 +45,4 @@ ax.text(0.92, -1.05, "Dim | Verdict | Fallback", ha="left", va="center", fontsiz
 fig.savefig(folder / "pca.png", dpi=180, facecolor="white")
 plt.close(fig)
 
-# Figure 2: Standard vs PTC live Token consumption (2.1 single-genre vs 2.2 ten-genre batch).
-comp = record["comparison"]
-labels = ["2.1 Single\nStandard", "2.1 Single\nPTC", "2.2 Batch (10)\nStandard", "2.2 Batch (10)\nPTC"]
-entries = [
-    comp["2.1"]["modes"]["standard"]["usage"],
-    comp["2.1"]["modes"]["ptc"]["usage"],
-    comp["2.2"]["modes"]["standard"]["usage"],
-    comp["2.2"]["modes"]["ptc"]["usage"],
-]
-prompts_tok = [e["prompt_tokens"] for e in entries]
-completions_tok = [e["completion_tokens"] for e in entries]
-totals = [e["total_tokens"] for e in entries]
-
-fig, ax = plt.subplots(figsize=(9.2, 5.4))
-fig.subplots_adjust(left=0.12, right=0.96, top=0.80, bottom=0.15)
-x = [0, 0.85, 2.2, 3.05]
-bar_w = 0.56
-ax.bar(x, prompts_tok, width=bar_w, color="#18688F", label="Prompt tokens")
-ax.bar(x, completions_tok, width=bar_w, bottom=prompts_tok, color="#D65B30", label="Completion tokens")
-ax.set_xticks(x, labels, fontsize=10.5)
-ax.set_ylabel("Tokens", fontsize=11, color="#253447")
-ax.set_ylim(0, max(totals) * 1.18)
-ax.tick_params(length=0, pad=8, colors="#253447")
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
-ax.spines["left"].set_color("#C1CBD5")
-ax.spines["bottom"].set_color("#C1CBD5")
-ax.grid(axis="y", color="#E0E6EC")
-ax.set_axisbelow(True)
-
-for xi, tot in zip(x, totals):
-    ax.text(xi, tot + max(totals) * 0.018, f"{tot:,}", ha="center", va="bottom",
-            fontsize=10.5, fontweight="bold", color="#253447")
-
-s21 = comp["2.1"]["savings_percent"]
-s22 = comp["2.2"]["savings_percent"]
-ax.annotate(
-    f"-{s21:.2f}%",
-    xy=(x[1], totals[1] + max(totals) * 0.08),
-    xytext=(x[1], totals[0] + max(totals) * 0.08),
-    ha="center", va="bottom", fontsize=10.5, fontweight="bold", color="#18688F",
-    arrowprops=dict(arrowstyle="->", color="#18688F", lw=1.4),
-)
-ax.annotate(
-    f"-{s22:.2f}%",
-    xy=(x[3], totals[3] + max(totals) * 0.08),
-    xytext=(x[3], totals[2] * 0.62),
-    ha="center", va="bottom", fontsize=11, fontweight="bold", color="#18688F",
-    arrowprops=dict(arrowstyle="->", color="#18688F", lw=1.5),
-)
-
-model_name = (record.get("settings") or {}).get("model", "deepseek-flash")
-ax.set_title(f"PCA Tasks (2.1 & 2.2) Token Usage: Standard vs PTC ({model_name})",
-             loc="left", fontsize=12, fontweight="bold", color="#253447", pad=32)
-ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.11), ncol=2, frameon=False, fontsize=10)
-fig.savefig(folder / "pca-tokens.png", dpi=180, facecolor="white")
-plt.close(fig)
-print("Saved pca.png and pca-tokens.png")
+plot_tokens(record, folder / "pca-tokens.png")

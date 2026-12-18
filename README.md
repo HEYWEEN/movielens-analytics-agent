@@ -1,12 +1,10 @@
 # MovieLens Analytics Agent
 
-## 迭代四 · 接手任务 2 从这里开始
+## 迭代四 · 分类与 PCA 的工具调用对照
 
-1. 按[环境安装与离线自检](docs/iteration4.md#1-从干净的仓库开始)准备课程数据，运行任务 1 验证环境。无需 API Key。
-2. 在 [pca.py](movielens_agent/iteration4/pca.py) 实现单类 PCA 评估。全局划分、返回字段和验收数字见 [PCA 交接](docs/iteration4.md#2-pca-交接)。
-3. 使用同一个 [实验入口](iteration4.py) 跑专项和批量，按[正式对照说明](docs/iteration4.md#3-正式对照)保存模型用量和轨迹。
-
-任务 1 已有[十类随机森林实测结果](docs/iteration4-classification.md)。程序将离线联调和真实模型用量分开记录。
+1. 按[环境安装与离线自检](docs/iteration4.md#1-从干净的仓库开始)准备课程数据。两个方向均可在没有 API Key 的情况下核对业务结果。
+2. [电影口碑分类](docs/iteration4-classification.md)和[用户画像 PCA](docs/iteration4-pca.md)各有四组实测。分类 1.2 的十类预测一致，两份模型回答的均值有误，报告列出了程序复算值。
+3. 两人使用同一个[实验入口](iteration4.py)，按[正式对照说明](docs/iteration4.md#3-正式对照)运行和导出。仅用 API 返回的用量比较 Token。
 
 ## 项目概览
 

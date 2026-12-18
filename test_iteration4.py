@@ -11,6 +11,7 @@ import numpy as np
 
 from movielens_agent.iteration4 import GENRES, classification, ptc
 from movielens_agent.iteration4.harness import Harness, check_answer, expected_table, total_usage
+from verify_iteration4 import audit_model_means
 
 
 class MovieTests(unittest.TestCase):
@@ -98,9 +99,11 @@ class ProtocolTests(unittest.TestCase):
     def test_real_typescript_with_simulated_provider_only_returns_summaries(self):
         self.require_deno()
         run = self.harness("ptc")
-        calls = [("run_typescript", {"code": ptc.CHECK_PROGRAM})]
+        # The PCA run redeclared the injected genres variable and returned fenced JSON.
+        code = f"const genres: string[] = {json.dumps(GENRES)};\n" + ptc.CHECK_PROGRAM
+        calls = [("run_typescript", {"code": code})]
         with patch("movielens_agent.core.deepseek_client.complete",
-                   side_effect=[completion(calls), completion(answer=self.answer)]):
+                   side_effect=[completion(calls), completion(answer=f"```json\n{self.answer}\n```")]):
             run.run("live")
         self.assertEqual(run.trace["status"], "completed")
         self.assertEqual(run.trace["business_calls"], 10)
@@ -123,8 +126,16 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNone(total_usage([]))
         table = {"rows": self.rows, "means": {"score": 0.51}}
         self.assertIn("平均指标不符", check_answer(self.answer, table))
+        self.assertIn("平均指标不符", check_answer(f"```json\n{self.answer}\n```", table))
         self.rows[0]["score"] = 0.6
         self.assertIn("Action", check_answer(self.answer, table)[0])
+
+    def test_mean_audit_preserves_errors_but_rejects_bad_rows_and_missing_values(self):
+        table = {"rows": self.rows, "means": {"score": 0.51}}
+        self.assertEqual(audit_model_means(f"```json\n{self.answer}\n```", table), {"score": 0.5})
+        for bad in ({"rows": self.rows[:-1]}, {"means": {}}, {"means": {"score": None}}):
+            with self.subTest(fields=list(bad)), self.assertRaises(ValueError):
+                audit_model_means(json.dumps({**json.loads(self.answer), **bad}), table)
 
     def test_ptc_denies_environment_access_and_rejects_fabricated_rows(self):
         self.require_deno()
